@@ -677,54 +677,607 @@
           </div>
         </div>
 
-        <!-- Figura 7.2 -->
-        <figure class="diagram-figure" style="max-width: 820px; margin: 1.25rem auto;">
-          <svg class="diagram-svg" viewBox="0 0 820 270" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="background: #FFFFFF; border-radius: 10px; border: 1px solid #CBD5E1; font-family: Inter, sans-serif;">
-            <rect x="12" y="10" width="796" height="250" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
-            <text x="410" y="30" fill="#0F172A" font-size="11" font-weight="800" text-anchor="middle">FIGURA 7.2: SECCIONES CRÍTICAS EN PLANTA Y CONO DE APLASTAMIENTO 1:2 (NSR-10 C.11.11 Y C.15)</text>
+        <!-- Atlas Visual de Modos de Falla y Secciones Críticas (Figuras 7.2.1 a 7.2.4) -->
+        <div style="margin-top: 1.5rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.65rem;">
+            <h3 style="margin: 0; font-size: 1.05rem; color: var(--brand-primary);">
+              Atlas Gráfico: Forma de Falla y Sección Crítica por Cada Modo de Resistencia
+            </h3>
+            <span class="norm-pill">NSR-10 C.11.11 • C.15.4 • C.15.8 • C.10.14</span>
+          </div>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0 0 1rem;">
+            Cada modo de falla se presenta emparejando su <strong>mecanismo físico en corte/alzado</strong> (izquierda) con la <strong>sección crítica y área tributaria en planta</strong> (derecha). Pase el cursor sobre cualquier diagrama para ampliarlo.
+          </p>
 
-            <!-- Planta izq -->
-            <g transform="translate(30, 44)">
-              <rect x="0" y="0" width="360" height="204" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
-              <text x="180" y="18" fill="#1E40AF" font-size="9.2" font-weight="800" text-anchor="middle">PLANTA: CORTANTE 1D (d), PUNZONAMIENTO (d/2) Y FLEXIÓN</text>
-              <rect x="60" y="34" width="240" height="146" fill="#F8FAFC" stroke="#334155" stroke-width="1.8"/>
-              <!-- Linea flexion -->
-              <line x1="202" y1="34" x2="202" y2="180" stroke="#059669" stroke-width="2" stroke-dasharray="3,2"/>
-              <text x="206" y="48" fill="#059669" font-size="7.6" font-weight="800">Flexión (cara)</text>
-              <!-- Linea 1D a d -->
-              <line x1="248" y1="34" x2="248" y2="180" stroke="#2563EB" stroke-width="2" stroke-dasharray="6,3"/>
-              <text x="252" y="168" fill="#1D4ED8" font-size="7.6" font-weight="800">1D a dist. d</text>
-              <!-- Punzonamiento d/2 -->
-              <rect x="136" y="64" width="88" height="86" fill="rgba(220,38,38,0.08)" stroke="#DC2626" stroke-width="2" stroke-dasharray="4,3"/>
-              <!-- Columna -->
-              <rect x="158" y="86" width="44" height="42" fill="#CBD5E1" stroke="#0F172A" stroke-width="1.8"/>
-              <text x="180" y="110" fill="#0F172A" font-size="8" font-weight="800" text-anchor="middle">Col.</text>
-              <text x="116" y="75" fill="#DC2626" font-size="7.8" font-weight="800" text-anchor="end">b<tspan dy="2" font-size="6">0</tspan><tspan dy="-2"> (d/2)</tspan></text>
-              <text x="180" y="194" fill="#475569" font-size="7.8" text-anchor="middle">Banda central B (γ<tspan dy="2" font-size="6">s</tspan><tspan dy="-2">·A</tspan><tspan dy="2" font-size="6">sB</tspan><tspan dy="-2">) en zapatas rectangulares</tspan></text>
-            </g>
+          <!-- Figura 7.2.1: Punzonamiento Bidireccional -->
+          <figure class="diagram-figure" style="max-width: 880px; margin: 1.1rem auto;">
+            <svg class="diagram-svg" viewBox="0 0 880 320" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="background: #FFFFFF; border-radius: 10px; border: 1px solid #CBD5E1; font-family: Inter, -apple-system, sans-serif; display: block;" role="img" aria-label="Modo de Falla 1: Punzonamiento Bidireccional en Zapata Aislada">
+              <defs>
+                <filter id="mf1-shadow" x="-4%" y="-4%" width="108%" height="110%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
+                </filter>
+                <marker id="mf1-arr-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+                </marker>
+                <marker id="mf1-arr-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+                </marker>
+                <marker id="mf1-arr-slate" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+                </marker>
+              </defs>
 
-            <!-- Corte derecho: punzonamiento 45° + aplastamiento 1:2 -->
-            <g transform="translate(410, 44)">
-              <rect x="0" y="0" width="380" height="204" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
-              <text x="190" y="18" fill="#B45309" font-size="9.2" font-weight="800" text-anchor="middle">CORTE: CONO 45° Y PIRÁMIDE DE APLASTAMIENTO (1:2)</text>
-              <rect x="30" y="96" width="320" height="66" fill="#F1F5F9" stroke="#334155" stroke-width="1.8"/>
-              <!-- Piramide 1:2 -->
-              <polygon points="164,96 216,96 320,162 60,162" fill="rgba(217,119,6,0.14)" stroke="#D97706" stroke-width="1.6" stroke-dasharray="4,2"/>
-              <!-- Fisura 45° -->
-              <line x1="164" y1="96" x2="112" y2="152" stroke="#DC2626" stroke-width="2"/>
-              <line x1="216" y1="96" x2="268" y2="152" stroke="#DC2626" stroke-width="2"/>
-              <!-- Columna + Espigos -->
-              <rect x="164" y="34" width="52" height="62" fill="#CBD5E1" stroke="#0F172A" stroke-width="1.8"/>
-              <path d="M 174 44 L 174 148 L 146 148" fill="none" stroke="#DC2626" stroke-width="2.2"/>
-              <path d="M 206 44 L 206 148 L 234 148" fill="none" stroke="#DC2626" stroke-width="2.2"/>
-              <!-- Parrilla inferior -->
-              <line x1="44" y1="152" x2="336" y2="152" stroke="#2563EB" stroke-width="2.6"/>
-              <text x="190" y="180" fill="#B45309" font-size="8" font-weight="700" text-anchor="middle">A<tspan dy="2" font-size="6">1</tspan><tspan dy="-2"> (Columna) → A</tspan><tspan dy="2" font-size="6">2</tspan><tspan dy="-2"> (Base tronco 1V:2H) | √(A</tspan><tspan dy="2" font-size="6">2</tspan><tspan dy="-2">/A</tspan><tspan dy="2" font-size="6">1</tspan><tspan dy="-2">) ≤ 2.0</tspan></text>
-              <text x="190" y="195" fill="#1E40AF" font-size="7.6" text-anchor="middle">Recubrimiento contra suelo r = 75 mm (NSR-10 C.7.7.1)</text>
-            </g>
-          </svg>
-          <figcaption class="diagram-caption"><strong>Figura 7.2:</strong> Localización geométrica de los planos críticos a punzonamiento ($d/2$), cortante unidireccional ($d$), flexión en cara de columna y dispersión de aplastamiento.</figcaption>
-        </figure>
+              <!-- Banner superior -->
+              <rect x="0" y="0" width="880" height="40" rx="10" fill="#F8FAFC"/>
+              <line x1="0" y1="40" x2="880" y2="40" stroke="#E2E8F0" stroke-width="1.2"/>
+              <text x="20" y="25" fill="#0F172A" font-size="11.5" font-weight="800" letter-spacing="0.015em">
+                FIGURA 7.2.1 • MODO 1: PUNZONAMIENTO BIDIRECCIONAL (CONO A 45° Y PERÍMETRO CRÍTICO A d/2)
+              </text>
+              <rect x="674" y="9" width="188" height="22" rx="11" fill="#FEF2F2" stroke="#FECACA" stroke-width="1"/>
+              <text x="768" y="24" fill="#B91C1C" font-size="9.5" font-weight="700" text-anchor="middle">NSR-10 C.11.11.2 (2D)</text>
+
+              <!-- PANEL IZQUIERDO: FORMA DE LA FALLA (ALZADO / CORTE) -->
+              <g transform="translate(18, 50)">
+                <rect x="0" y="0" width="414" height="254" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" filter="url(#mf1-shadow)"/>
+                <rect x="0" y="0" width="414" height="4" rx="2" fill="#DC2626"/>
+                <text x="207" y="22" fill="#991B1B" font-size="9.5" font-weight="800" text-anchor="middle">FORMA DE LA FALLA: PERFORACIÓN EN CONO TRONCOPIRAMIDAL</text>
+
+                <!-- Carga axial Pu -->
+                <line x1="207" y1="30" x2="207" y2="49" stroke="#DC2626" stroke-width="2.6" marker-end="url(#mf1-arr-red)"/>
+                <text x="220" y="43" fill="#DC2626" font-size="9.5" font-weight="800">P<tspan dy="2" font-size="7">u</tspan></text>
+
+                <!-- Columna -->
+                <rect x="179" y="52" width="56" height="48" fill="#CBD5E1" stroke="#0F172A" stroke-width="1.8"/>
+                <text x="207" y="79" fill="#0F172A" font-size="8.5" font-weight="800" text-anchor="middle">c<tspan dy="2" font-size="6.5">x</tspan></text>
+
+                <!-- Cuerpo de la zapata -->
+                <rect x="44" y="100" width="326" height="62" fill="#F1F5F9" stroke="#334155" stroke-width="1.8"/>
+
+                <!-- Cono de punzonamiento a 45° (sombreado rojo) -->
+                <polygon points="179,100 235,100 285,150 129,150" fill="rgba(220,38,38,0.14)"/>
+                <!-- Grietas diagonales a 45° -->
+                <path d="M 179,100 L 164,116 L 158,120 L 144,136 L 129,150" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M 235,100 L 250,116 L 256,120 L 270,136 L 285,150" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round"/>
+                <text x="135" y="122" fill="#B91C1C" font-size="8" font-weight="800" text-anchor="end">45°</text>
+                <text x="279" y="122" fill="#B91C1C" font-size="8" font-weight="800" text-anchor="start">45°</text>
+
+                <!-- Flechas de desplazamiento descendente del cono -->
+                <line x1="207" y1="112" x2="207" y2="137" stroke="#DC2626" stroke-width="2" marker-end="url(#mf1-arr-red)"/>
+                <text x="207" y="147" fill="#991B1B" font-size="7.3" font-weight="700" text-anchor="middle">Bloque perforado</text>
+
+                <!-- Planos verticales equivalentes a d/2 -->
+                <line x1="154" y1="84" x2="154" y2="168" stroke="#DC2626" stroke-width="1.7" stroke-dasharray="4,3"/>
+                <line x1="260" y1="84" x2="260" y2="168" stroke="#DC2626" stroke-width="1.7" stroke-dasharray="4,3"/>
+
+                <!-- Cotas d/2 a ambos lados de la columna -->
+                <line x1="156" y1="90" x2="177" y2="90" stroke="#475569" stroke-width="1.1" marker-start="url(#mf1-arr-slate)" marker-end="url(#mf1-arr-slate)"/>
+                <text x="166" y="84" fill="#B91C1C" font-size="8.2" font-weight="800" text-anchor="middle">d/2</text>
+                <line x1="237" y1="90" x2="258" y2="90" stroke="#475569" stroke-width="1.1" marker-start="url(#mf1-arr-slate)" marker-end="url(#mf1-arr-slate)"/>
+                <text x="247" y="84" fill="#B91C1C" font-size="8.2" font-weight="800" text-anchor="middle">d/2</text>
+
+                <!-- Parrilla inferior -->
+                <line x1="54" y1="150" x2="360" y2="150" stroke="#2563EB" stroke-width="2.8" stroke-linecap="round"/>
+                <circle cx="56" cy="150" r="2.5" fill="#1D4ED8"/>
+                <circle cx="358" cy="150" r="2.5" fill="#1D4ED8"/>
+
+                <!-- Cota peralte efectivo d y altura h -->
+                <line x1="373" y1="100" x2="388" y2="100" stroke="#94A3B8" stroke-width="0.9"/>
+                <line x1="373" y1="150" x2="388" y2="150" stroke="#94A3B8" stroke-width="0.9"/>
+                <line x1="383" y1="102" x2="383" y2="148" stroke="#475569" stroke-width="1.2" marker-start="url(#mf1-arr-slate)" marker-end="url(#mf1-arr-slate)"/>
+                <text x="394" y="128" fill="#0F172A" font-size="9" font-weight="800">d</text>
+
+                <!-- Reacciones del suelo qu fuera del cono -->
+                <line x1="44" y1="194" x2="370" y2="194" stroke="#059669" stroke-width="1.4"/>
+                <g stroke="#059669" stroke-width="1.6">
+                  <line x1="64" y1="194" x2="64" y2="167" marker-end="url(#mf1-arr-green)"/>
+                  <line x1="94" y1="194" x2="94" y2="167" marker-end="url(#mf1-arr-green)"/>
+                  <line x1="124" y1="194" x2="124" y2="167" marker-end="url(#mf1-arr-green)"/>
+                  <line x1="290" y1="194" x2="290" y2="167" marker-end="url(#mf1-arr-green)"/>
+                  <line x1="320" y1="194" x2="320" y2="167" marker-end="url(#mf1-arr-green)"/>
+                  <line x1="350" y1="194" x2="350" y2="167" marker-end="url(#mf1-arr-green)"/>
+                </g>
+                <text x="207" y="186" fill="#065F46" font-size="8" font-weight="700" text-anchor="middle">Presión q<tspan dy="2" font-size="6.2">u</tspan><tspan dy="-2"> exterior empuja hacia arriba</tspan></text>
+
+                <!-- Barra resumen inferior -->
+                <rect x="14" y="212" width="386" height="30" rx="5" fill="#FEF2F2" stroke="#FECACA"/>
+                <text x="207" y="225" fill="#991B1B" font-size="7.9" font-weight="800" text-anchor="middle">Falla frágil sin estribos: el espesor h (peralte d) gobierna la resistencia</text>
+                <text x="207" y="237" fill="#475569" font-size="7.4" text-anchor="middle">La superficie piramidal a 45° se idealiza como plano vertical a d/2 de la columna</text>
+              </g>
+
+              <!-- PANEL DERECHO: SECCIÓN CRÍTICA EN PLANTA -->
+              <g transform="translate(448, 50)">
+                <rect x="0" y="0" width="414" height="254" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" filter="url(#mf1-shadow)"/>
+                <rect x="0" y="0" width="414" height="4" rx="2" fill="#059669"/>
+                <text x="207" y="22" fill="#065F46" font-size="9.5" font-weight="800" text-anchor="middle">SECCIÓN CRÍTICA EN PLANTA: PERÍMETRO CERRADO b<tspan dy="2" font-size="7">0</tspan></text>
+
+                <!-- Zapata exterior sombreada (área tributaria Vu1) -->
+                <rect x="78" y="42" width="258" height="140" fill="rgba(220,38,38,0.10)" stroke="#334155" stroke-width="1.8"/>
+                <text x="90" y="57" fill="#991B1B" font-size="7.6" font-weight="700">Área tributaria V<tspan dy="2" font-size="6">u1</tspan></text>
+
+                <!-- Perímetro crítico b0 a d/2 -->
+                <rect x="155" y="72" width="104" height="80" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.4" stroke-dasharray="5,3"/>
+
+                <!-- Columna central -->
+                <rect x="180" y="92" width="54" height="40" fill="#CBD5E1" stroke="#0F172A" stroke-width="1.8"/>
+                <text x="207" y="115" fill="#0F172A" font-size="8.2" font-weight="800" text-anchor="middle">c<tspan dy="2" font-size="6.4">x</tspan><tspan dy="-2"> × c</tspan><tspan dy="2" font-size="6.4">y</tspan></text>
+
+                <!-- Cota d/2 horizontal (izquierda) -->
+                <line x1="157" y1="112" x2="178" y2="112" stroke="#DC2626" stroke-width="1.1" marker-start="url(#mf1-arr-red)" marker-end="url(#mf1-arr-red)"/>
+                <text x="167" y="106" fill="#DC2626" font-size="7.6" font-weight="800" text-anchor="middle">d/2</text>
+
+                <!-- Cota b1 = cx + d (arriba del perímetro) -->
+                <line x1="157" y1="62" x2="257" y2="62" stroke="#DC2626" stroke-width="1.2" marker-start="url(#mf1-arr-red)" marker-end="url(#mf1-arr-red)"/>
+                <text x="207" y="57" fill="#B91C1C" font-size="8" font-weight="800" text-anchor="middle">b<tspan dy="2" font-size="6.2">1</tspan><tspan dy="-2"> = c</tspan><tspan dy="2" font-size="6.2">x</tspan><tspan dy="-2"> + d</tspan></text>
+
+                <!-- Cota b2 = cy + d (derecha del perímetro) -->
+                <line x1="270" y1="74" x2="270" y2="150" stroke="#DC2626" stroke-width="1.2" marker-start="url(#mf1-arr-red)" marker-end="url(#mf1-arr-red)"/>
+                <text x="277" y="115" fill="#B91C1C" font-size="8" font-weight="800">b<tspan dy="2" font-size="6.2">2</tspan><tspan dy="-2">=c</tspan><tspan dy="2" font-size="6.2">y</tspan><tspan dy="-2">+d</tspan></text>
+
+                <!-- Etiqueta perímetro b0 -->
+                <text x="207" y="166" fill="#DC2626" font-size="8" font-weight="800" text-anchor="middle">Perímetro crítico b<tspan dy="2" font-size="6.2">0</tspan><tspan dy="-2"> (a d/2)</tspan></text>
+
+                <!-- Cotas globales B y L -->
+                <line x1="60" y1="44" x2="60" y2="180" stroke="#475569" stroke-width="1.2" marker-start="url(#mf1-arr-slate)" marker-end="url(#mf1-arr-slate)"/>
+                <text x="50" y="116" fill="#0F172A" font-size="9" font-weight="800" text-anchor="middle">B</text>
+                <line x1="80" y1="196" x2="334" y2="196" stroke="#475569" stroke-width="1.2" marker-start="url(#mf1-arr-slate)" marker-end="url(#mf1-arr-slate)"/>
+                <text x="207" y="207" fill="#0F172A" font-size="9" font-weight="800" text-anchor="middle">L</text>
+
+                <!-- Barra resumen inferior -->
+                <rect x="14" y="212" width="386" height="30" rx="5" fill="#ECFDF5" stroke="#A7F3D0"/>
+                <text x="207" y="225" fill="#065F46" font-size="8" font-weight="800" text-anchor="middle">b<tspan dy="2" font-size="6.2">0</tspan><tspan dy="-2"> = 2(c</tspan><tspan dy="2" font-size="6.2">x</tspan><tspan dy="-2">+d) + 2(c</tspan><tspan dy="2" font-size="6.2">y</tspan><tspan dy="-2">+d)  |  V</tspan><tspan dy="2" font-size="6.2">u1</tspan><tspan dy="-2"> = q</tspan><tspan dy="2" font-size="6.2">u</tspan><tspan dy="-2">[BL − (c</tspan><tspan dy="2" font-size="6.2">x</tspan><tspan dy="-2">+d)(c</tspan><tspan dy="2" font-size="6.2">y</tspan><tspan dy="-2">+d)]</tspan></text>
+                <text x="207" y="237" fill="#334155" font-size="7.4" text-anchor="middle">Verificación: φV<tspan dy="1.5" font-size="5.8">c1</tspan><tspan dy="-1.5"> = 0.75·v</tspan><tspan dy="1.5" font-size="5.8">c</tspan><tspan dy="-1.5">·b</tspan><tspan dy="1.5" font-size="5.8">0</tspan><tspan dy="-1.5">·d ≥ V</tspan><tspan dy="1.5" font-size="5.8">u1</tspan><tspan dy="-1.5"> (o v</tspan><tspan dy="1.5" font-size="5.8">u,máx</tspan><tspan dy="-1.5"> ≤ φv</tspan><tspan dy="1.5" font-size="5.8">c</tspan><tspan dy="-1.5"> si hay M</tspan><tspan dy="1.5" font-size="5.8">u</tspan><tspan dy="-1.5">)</tspan></text>
+              </g>
+            </svg>
+            <figcaption class="diagram-caption"><strong>Figura 7.2.1 (Modo 1 — Punzonamiento Bidireccional):</strong> Forma troncopiramidal a $45^\circ$ en alzado y perímetro crítico cerrado $b_0$ a distancia $d/2$ de las caras de la columna en planta.</figcaption>
+          </figure>
+
+          <!-- Figura 7.2.2: Cortante Unidireccional o como Viga -->
+          <figure class="diagram-figure" style="max-width: 880px; margin: 1.1rem auto;">
+            <svg class="diagram-svg" viewBox="0 0 880 320" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="background: #FFFFFF; border-radius: 10px; border: 1px solid #CBD5E1; font-family: Inter, -apple-system, sans-serif; display: block;" role="img" aria-label="Modo de Falla 2: Cortante Unidireccional o como Viga en Zapata Aislada">
+              <defs>
+                <filter id="mf2-shadow" x="-4%" y="-4%" width="108%" height="110%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
+                </filter>
+                <marker id="mf2-arr-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+                </marker>
+                <marker id="mf2-arr-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+                </marker>
+                <marker id="mf2-arr-amber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+                </marker>
+                <marker id="mf2-arr-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+                </marker>
+                <marker id="mf2-arr-slate" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+                </marker>
+              </defs>
+
+              <!-- Banner superior -->
+              <rect x="0" y="0" width="880" height="40" rx="10" fill="#F8FAFC"/>
+              <line x1="0" y1="40" x2="880" y2="40" stroke="#E2E8F0" stroke-width="1.2"/>
+              <text x="20" y="25" fill="#0F172A" font-size="11.5" font-weight="800" letter-spacing="0.015em">
+                FIGURA 7.2.2 • MODO 2: CORTANTE UNIDIRECCIONAL O COMO VIGA (TENSIÓN DIAGONAL A DISTANCIA d)
+              </text>
+              <rect x="668" y="9" width="194" height="22" rx="11" fill="#FEF3C7" stroke="#FDE68A" stroke-width="1"/>
+              <text x="765" y="24" fill="#B45309" font-size="9.5" font-weight="700" text-anchor="middle">NSR-10 C.11.11.3.1 (1D)</text>
+
+              <!-- PANEL IZQUIERDO: FORMA DE LA FALLA (ALZADO / CORTE) -->
+              <g transform="translate(18, 50)">
+                <rect x="0" y="0" width="414" height="254" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" filter="url(#mf2-shadow)"/>
+                <rect x="0" y="0" width="414" height="4" rx="2" fill="#D97706"/>
+                <text x="207" y="22" fill="#B45309" font-size="9.5" font-weight="800" text-anchor="middle">FORMA DE LA FALLA: GRIETA DE TENSIÓN DIAGONAL EN TODO EL ANCHO</text>
+
+                <!-- Carga axial Pu -->
+                <line x1="207" y1="30" x2="207" y2="49" stroke="#DC2626" stroke-width="2.6" marker-end="url(#mf2-arr-red)"/>
+                <text x="220" y="43" fill="#DC2626" font-size="9.5" font-weight="800">P<tspan dy="2" font-size="7">u</tspan></text>
+
+                <!-- Columna -->
+                <rect x="179" y="52" width="56" height="48" fill="#CBD5E1" stroke="#0F172A" stroke-width="1.8"/>
+                <text x="207" y="79" fill="#0F172A" font-size="8.5" font-weight="800" text-anchor="middle">c<tspan dy="2" font-size="6.5">x</tspan></text>
+
+                <!-- Cuerpo de la zapata -->
+                <rect x="44" y="100" width="326" height="62" fill="#F1F5F9" stroke="#334155" stroke-width="1.8"/>
+
+                <!-- Voladizo desprendido a la derecha de la sección crítica -->
+                <rect x="285" y="100" width="85" height="62" fill="rgba(217,119,6,0.14)"/>
+
+                <!-- Grieta inclinada a 45° desde (285,150) hacia la cara de columna (235,100) -->
+                <path d="M 285,150 L 270,136 L 263,128 L 249,115 L 235,100" fill="none" stroke="#DC2626" stroke-width="2.6" stroke-linecap="round"/>
+                <text x="256" y="142" fill="#B91C1C" font-size="7.8" font-weight="800" text-anchor="end">Grieta 45°</text>
+
+                <!-- Flecha de tendencia al corte ascendente del voladizo -->
+                <line x1="328" y1="142" x2="328" y2="112" stroke="#D97706" stroke-width="2.2" marker-end="url(#mf2-arr-amber)"/>
+                <text x="347" y="128" fill="#B45309" font-size="8.2" font-weight="800">V<tspan dy="2" font-size="6.4">u2x</tspan></text>
+
+                <!-- Sección crítica vertical a distancia d -->
+                <line x1="285" y1="74" x2="285" y2="170" stroke="#2563EB" stroke-width="2.2" stroke-dasharray="5,3"/>
+                <rect x="250" y="54" width="76" height="16" rx="3" fill="#EFF6FF" stroke="#93C5FD"/>
+                <text x="288" y="65" fill="#1D4ED8" font-size="7.4" font-weight="800" text-anchor="middle">Sección Crítica</text>
+
+                <!-- Cotas d y (lvx - d) -->
+                <line x1="237" y1="88" x2="283" y2="88" stroke="#2563EB" stroke-width="1.2" marker-start="url(#mf2-arr-blue)" marker-end="url(#mf2-arr-blue)"/>
+                <text x="260" y="83" fill="#1D4ED8" font-size="8.5" font-weight="800" text-anchor="middle">d</text>
+                <line x1="287" y1="88" x2="368" y2="88" stroke="#B45309" stroke-width="1.2" marker-start="url(#mf2-arr-amber)" marker-end="url(#mf2-arr-amber)"/>
+                <text x="328" y="83" fill="#B45309" font-size="8.2" font-weight="800" text-anchor="middle">l<tspan dy="2" font-size="6.2">vx</tspan><tspan dy="-2"> − d</tspan></text>
+
+                <!-- Parrilla inferior -->
+                <line x1="54" y1="150" x2="360" y2="150" stroke="#2563EB" stroke-width="2.8" stroke-linecap="round"/>
+
+                <!-- Cota d izquierda -->
+                <line x1="28" y1="100" x2="41" y2="100" stroke="#94A3B8" stroke-width="0.9"/>
+                <line x1="28" y1="150" x2="41" y2="150" stroke="#94A3B8" stroke-width="0.9"/>
+                <line x1="33" y1="102" x2="33" y2="148" stroke="#475569" stroke-width="1.2" marker-start="url(#mf2-arr-slate)" marker-end="url(#mf2-arr-slate)"/>
+                <text x="22" y="128" fill="#0F172A" font-size="9" font-weight="800" text-anchor="middle">d</text>
+
+                <!-- Presión qu (resaltada bajo el bloque cortado) -->
+                <line x1="44" y1="189" x2="370" y2="189" stroke="#94A3B8" stroke-width="1.2"/>
+                <line x1="285" y1="189" x2="370" y2="189" stroke="#059669" stroke-width="2"/>
+                <g stroke="#94A3B8" stroke-width="1.2" opacity="0.6">
+                  <line x1="70" y1="189" x2="70" y2="167"/>
+                  <line x1="120" y1="189" x2="120" y2="167"/>
+                  <line x1="170" y1="189" x2="170" y2="167"/>
+                  <line x1="220" y1="189" x2="220" y2="167"/>
+                </g>
+                <g stroke="#059669" stroke-width="1.8">
+                  <line x1="300" y1="189" x2="300" y2="167" marker-end="url(#mf2-arr-green)"/>
+                  <line x1="328" y1="189" x2="328" y2="167" marker-end="url(#mf2-arr-green)"/>
+                  <line x1="356" y1="189" x2="356" y2="167" marker-end="url(#mf2-arr-green)"/>
+                </g>
+                <text x="328" y="203" fill="#065F46" font-size="7.8" font-weight="800" text-anchor="middle">q<tspan dy="1.8" font-size="6">u</tspan><tspan dy="-1.8"> sobre (l</tspan><tspan dy="1.8" font-size="6">vx</tspan><tspan dy="-1.8">−d)</tspan></text>
+
+                <!-- Barra resumen inferior -->
+                <rect x="14" y="212" width="386" height="30" rx="5" fill="#FFFBEB" stroke="#FDE68A"/>
+                <text x="207" y="225" fill="#92400E" font-size="7.9" font-weight="800" text-anchor="middle">Comportamiento como viga ancha sin estribos (ancho resistente B o L)</text>
+                <text x="207" y="237" fill="#475569" font-size="7.4" text-anchor="middle">La carga directa a menos de d se transfiere por biela de compresión a la columna</text>
+              </g>
+
+              <!-- PANEL DERECHO: SECCIÓN CRÍTICA EN PLANTA -->
+              <g transform="translate(448, 50)">
+                <rect x="0" y="0" width="414" height="254" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" filter="url(#mf2-shadow)"/>
+                <rect x="0" y="0" width="414" height="4" rx="2" fill="#2563EB"/>
+                <text x="207" y="22" fill="#1E40AF" font-size="9.5" font-weight="800" text-anchor="middle">SECCIÓN CRÍTICA EN PLANTA: PLANO RECTO A DISTANCIA d</text>
+
+                <!-- Zapata L x B -->
+                <rect x="78" y="42" width="258" height="140" fill="#F8FAFC" stroke="#334155" stroke-width="1.8"/>
+
+                <!-- Franja tributaria Vu2x sombreada -->
+                <rect x="278" y="42" width="58" height="140" fill="rgba(37,99,235,0.14)"/>
+                <text x="307" y="108" fill="#1E40AF" font-size="8" font-weight="800" text-anchor="middle">Área</text>
+                <text x="307" y="120" fill="#1E40AF" font-size="8" font-weight="800" text-anchor="middle">V<tspan dy="2" font-size="6.2">u2x</tspan></text>
+
+                <!-- Línea crítica X (a distancia d, cruza todo B) -->
+                <line x1="278" y1="36" x2="278" y2="188" stroke="#2563EB" stroke-width="2.5" stroke-dasharray="6,3"/>
+
+                <!-- Línea crítica ortogonal Y (indicativa, a distancia d, cruza todo L) -->
+                <line x1="78" y1="164" x2="336" y2="164" stroke="#D97706" stroke-width="1.8" stroke-dasharray="5,3"/>
+                <text x="166" y="176" fill="#B45309" font-size="7.4" font-weight="800" text-anchor="middle">Sección crítica Y (dist. d, ancho L)</text>
+
+                <!-- Columna central -->
+                <rect x="180" y="92" width="54" height="40" fill="#CBD5E1" stroke="#0F172A" stroke-width="1.8"/>
+                <text x="207" y="115" fill="#0F172A" font-size="8.2" font-weight="800" text-anchor="middle">c<tspan dy="2" font-size="6.4">x</tspan><tspan dy="-2"> × c</tspan><tspan dy="2" font-size="6.4">y</tspan></text>
+
+                <!-- Cota d horizontal desde cara columna hasta sección crítica X -->
+                <line x1="236" y1="82" x2="276" y2="82" stroke="#2563EB" stroke-width="1.2" marker-start="url(#mf2-arr-blue)" marker-end="url(#mf2-arr-blue)"/>
+                <text x="256" y="76" fill="#1D4ED8" font-size="8.4" font-weight="800" text-anchor="middle">d</text>
+
+                <!-- Cota lvx - d arriba de la franja sombreada -->
+                <line x1="280" y1="56" x2="334" y2="56" stroke="#1E40AF" stroke-width="1.2" marker-start="url(#mf2-arr-blue)" marker-end="url(#mf2-arr-blue)"/>
+                <text x="307" y="51" fill="#1E40AF" font-size="7.8" font-weight="800" text-anchor="middle">l<tspan dy="1.8" font-size="6">vx</tspan><tspan dy="-1.8">−d</tspan></text>
+
+                <!-- Etiqueta sección crítica X -->
+                <text x="272" y="55" fill="#1D4ED8" font-size="7.5" font-weight="800" text-anchor="end">Plano 1D (X)</text>
+
+                <!-- Cotas globales B y L -->
+                <line x1="60" y1="44" x2="60" y2="180" stroke="#475569" stroke-width="1.2" marker-start="url(#mf2-arr-slate)" marker-end="url(#mf2-arr-slate)"/>
+                <text x="50" y="116" fill="#0F172A" font-size="9" font-weight="800" text-anchor="middle">B</text>
+                <line x1="80" y1="196" x2="334" y2="196" stroke="#475569" stroke-width="1.2" marker-start="url(#mf2-arr-slate)" marker-end="url(#mf2-arr-slate)"/>
+                <text x="207" y="207" fill="#0F172A" font-size="9" font-weight="800" text-anchor="middle">L</text>
+
+                <!-- Barra resumen inferior -->
+                <rect x="14" y="212" width="386" height="30" rx="5" fill="#EFF6FF" stroke="#BFDBFE"/>
+                <text x="207" y="225" fill="#1E40AF" font-size="8" font-weight="800" text-anchor="middle">V<tspan dy="2" font-size="6.2">u2x</tspan><tspan dy="-2"> = q</tspan><tspan dy="2" font-size="6.2">u</tspan><tspan dy="-2">·B·(l</tspan><tspan dy="2" font-size="6.2">vx</tspan><tspan dy="-2"> − d)  |  φV</tspan><tspan dy="2" font-size="6.2">c2x</tspan><tspan dy="-2"> = 0.75·0.17·λ√f'</tspan><tspan dy="2" font-size="6.2">c</tspan><tspan dy="-2">·B·d</tspan></text>
+                <text x="207" y="237" fill="#334155" font-size="7.4" text-anchor="middle">Se verifica independientemente en X (ancho B) y en Y (ancho L, voladizo l<tspan dy="1.5" font-size="5.8">vy</tspan><tspan dy="-1.5"> − d)</tspan></text>
+              </g>
+            </svg>
+            <figcaption class="diagram-caption"><strong>Figura 7.2.2 (Modo 2 — Cortante Unidireccional 1D):</strong> Grieta de tensión diagonal a $45^\circ$ en alzado y planos críticos rectos a distancia $d$ de las caras de la columna en planta.</figcaption>
+          </figure>
+
+          <!-- Figura 7.2.3: Flexión y Banda Central -->
+          <figure class="diagram-figure" style="max-width: 880px; margin: 1.1rem auto;">
+            <svg class="diagram-svg" viewBox="0 0 880 320" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="background: #FFFFFF; border-radius: 10px; border: 1px solid #CBD5E1; font-family: Inter, -apple-system, sans-serif; display: block;" role="img" aria-label="Modo de Falla 3: Flexión en Voladizo y Banda Central en Zapatas Rectangulares">
+              <defs>
+                <filter id="mf3-shadow" x="-4%" y="-4%" width="108%" height="110%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
+                </filter>
+                <marker id="mf3-arr-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+                </marker>
+                <marker id="mf3-arr-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+                </marker>
+                <marker id="mf3-arr-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+                </marker>
+                <marker id="mf3-arr-amber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+                </marker>
+                <marker id="mf3-arr-slate" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+                </marker>
+              </defs>
+
+              <!-- Banner superior -->
+              <rect x="0" y="0" width="880" height="40" rx="10" fill="#F8FAFC"/>
+              <line x1="0" y1="40" x2="880" y2="40" stroke="#E2E8F0" stroke-width="1.2"/>
+              <text x="20" y="25" fill="#0F172A" font-size="11.5" font-weight="800" letter-spacing="0.015em">
+                FIGURA 7.2.3 • MODO 3: FLEXIÓN EN VOLADIZO INVERTIDO Y BANDA CENTRAL (CARA DE COLUMNA)
+              </text>
+              <rect x="666" y="9" width="196" height="22" rx="11" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+              <text x="764" y="24" fill="#1D4ED8" font-size="9.5" font-weight="700" text-anchor="middle">NSR-10 C.15.4.1 / C.15.4.4</text>
+
+              <!-- PANEL IZQUIERDO: FORMA DE LA FALLA (DEFORMADA EN VOLADIZO) -->
+              <g transform="translate(18, 50)">
+                <rect x="0" y="0" width="414" height="254" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" filter="url(#mf3-shadow)"/>
+                <rect x="0" y="0" width="414" height="4" rx="2" fill="#2563EB"/>
+                <text x="207" y="22" fill="#1E40AF" font-size="9.5" font-weight="800" text-anchor="middle">FORMA DE LA FALLA: FLEXIÓN POSITIVA Y FISURACIÓN INFERIOR</text>
+
+                <!-- Carga Pu -->
+                <line x1="207" y1="30" x2="207" y2="48" stroke="#DC2626" stroke-width="2.5" marker-end="url(#mf3-arr-red)"/>
+                <text x="220" y="42" fill="#DC2626" font-size="9.5" font-weight="800">P<tspan dy="2" font-size="7">u</tspan></text>
+
+                <!-- Columna -->
+                <rect x="179" y="50" width="56" height="48" fill="#CBD5E1" stroke="#0F172A" stroke-width="1.8"/>
+                <text x="207" y="77" fill="#0F172A" font-size="8.5" font-weight="800" text-anchor="middle">c<tspan dy="2" font-size="6.5">x</tspan></text>
+
+                <!-- Zapata deformada cóncava hacia arriba (efecto paraguas) -->
+                <path d="M 44,88 Q 112,98 179,98 L 235,98 Q 302,98 370,88 L 370,144 Q 302,154 235,154 L 179,154 Q 112,154 44,144 Z" fill="#F1F5F9" stroke="#334155" stroke-width="1.8"/>
+
+                <!-- Zona comprimida superior (concreto en compresión) -->
+                <path d="M 44,88 Q 112,98 179,98 L 235,98 Q 302,98 370,88 L 370,105 Q 302,115 235,115 L 179,115 Q 112,115 44,105 Z" fill="#DBEAFE" fill-opacity="0.75"/>
+                <text x="108" y="106" fill="#1E40AF" font-size="7.3" font-weight="700" text-anchor="middle">Compresión (C)</text>
+
+                <!-- Acero inferior de tracción As -->
+                <path d="M 52,135 Q 112,144 179,144 L 235,144 Q 302,144 362,135" fill="none" stroke="#DC2626" stroke-width="3" stroke-linecap="round"/>
+                <text x="306" y="136" fill="#B91C1C" font-size="7.6" font-weight="800" text-anchor="middle">Tracción A<tspan dy="1.8" font-size="6">s</tspan><tspan dy="-1.8">·f</tspan><tspan dy="1.8" font-size="6">y</tspan></text>
+
+                <!-- Fisuras verticales de flexión abriéndose en la cara de la columna -->
+                <g stroke="#DC2626" stroke-width="1.6" stroke-dasharray="2,1">
+                  <line x1="176" y1="154" x2="176" y2="122"/>
+                  <line x1="164" y1="153" x2="164" y2="130"/>
+                  <line x1="238" y1="154" x2="238" y2="122"/>
+                  <line x1="250" y1="153" x2="250" y2="130"/>
+                  <line x1="262" y1="151" x2="262" y2="136"/>
+                </g>
+
+                <!-- Plano crítico en cara de columna -->
+                <line x1="235" y1="74" x2="235" y2="166" stroke="#059669" stroke-width="2.2" stroke-dasharray="5,3"/>
+                <rect x="242" y="54" width="122" height="16" rx="3" fill="#ECFDF5" stroke="#A7F3D0"/>
+                <text x="303" y="65" fill="#065F46" font-size="7.4" font-weight="800" text-anchor="middle">Sección crítica: cara col.</text>
+
+                <!-- Flecha de momento flector Mu -->
+                <path d="M 244,116 A 16 16 0 0 1 258,100" fill="none" stroke="#D97706" stroke-width="2.2" marker-end="url(#mf3-arr-amber)"/>
+                <text x="268" y="114" fill="#B45309" font-size="8.4" font-weight="800">M<tspan dy="2" font-size="6.4">ux</tspan></text>
+
+                <!-- Reacción ascendente qu y cota lvx -->
+                <line x1="44" y1="184" x2="370" y2="184" stroke="#059669" stroke-width="1.4"/>
+                <g stroke="#059669" stroke-width="1.5">
+                  <line x1="68" y1="184" x2="68" y2="152" marker-end="url(#mf3-arr-green)"/>
+                  <line x1="118" y1="184" x2="118" y2="156" marker-end="url(#mf3-arr-green)"/>
+                  <line x1="207" y1="184" x2="207" y2="158" marker-end="url(#mf3-arr-green)"/>
+                  <line x1="296" y1="184" x2="296" y2="156" marker-end="url(#mf3-arr-green)"/>
+                  <line x1="346" y1="184" x2="346" y2="152" marker-end="url(#mf3-arr-green)"/>
+                </g>
+                <!-- Cota voladizo lvx -->
+                <line x1="237" y1="198" x2="368" y2="198" stroke="#475569" stroke-width="1.2" marker-start="url(#mf3-arr-slate)" marker-end="url(#mf3-arr-slate)"/>
+                <text x="302" y="208" fill="#0F172A" font-size="8" font-weight="800" text-anchor="middle">l<tspan dy="1.8" font-size="6">vx</tspan><tspan dy="-1.8"> = (L − c</tspan><tspan dy="1.8" font-size="6">x</tspan><tspan dy="-1.8">)/2</tspan></text>
+                <text x="112" y="199" fill="#065F46" font-size="7.8" font-weight="700" text-anchor="middle">Presión ascendente q<tspan dy="1.8" font-size="6">u</tspan></text>
+
+                <!-- Barra resumen inferior -->
+                <rect x="14" y="214" width="386" height="28" rx="5" fill="#EFF6FF" stroke="#BFDBFE"/>
+                <text x="207" y="226" fill="#1E40AF" font-size="7.9" font-weight="800" text-anchor="middle">Falla dúctil controlada por tracción (φ = 0.90) con fluencia del acero A<tspan dy="1.8" font-size="6">s</tspan></text>
+                <text x="207" y="238" fill="#475569" font-size="7.3" text-anchor="middle">Cada ala trabaja como viga en voladizo empotrada en la cara de la columna</text>
+              </g>
+
+              <!-- PANEL DERECHO: PLANTA (CARAS CRÍTICAS + BANDA CENTRAL) -->
+              <g transform="translate(448, 50)">
+                <rect x="0" y="0" width="414" height="254" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" filter="url(#mf3-shadow)"/>
+                <rect x="0" y="0" width="414" height="4" rx="2" fill="#059669"/>
+                <text x="207" y="22" fill="#065F46" font-size="9.5" font-weight="800" text-anchor="middle">PLANTA: CARAS CRÍTICAS Y BANDA CENTRAL (ZAPATA RECTANGULAR L &gt; B)</text>
+
+                <!-- Zapata rectangular L > B -->
+                <rect x="64" y="52" width="286" height="124" fill="#F8FAFC" stroke="#334155" stroke-width="1.8"/>
+
+                <!-- Banda central de ancho B centrada en la columna (x=145..269) -->
+                <rect x="145" y="52" width="124" height="124" fill="rgba(37,99,235,0.09)"/>
+                <line x1="145" y1="46" x2="145" y2="180" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="4,3"/>
+                <line x1="269" y1="46" x2="269" y2="180" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+                <!-- Barras cortas en dirección B: más densas en la banda central -->
+                <g stroke="#3B82F6" stroke-width="1.2" opacity="0.75">
+                  <!-- Banda lateral izq -->
+                  <line x1="88" y1="58" x2="88" y2="170"/>
+                  <line x1="120" y1="58" x2="120" y2="170"/>
+                  <!-- Banda central (densa) -->
+                  <line x1="154" y1="58" x2="154" y2="170"/>
+                  <line x1="168" y1="58" x2="168" y2="170"/>
+                  <line x1="182" y1="58" x2="182" y2="170"/>
+                  <line x1="232" y1="58" x2="232" y2="170"/>
+                  <line x1="246" y1="58" x2="246" y2="170"/>
+                  <line x1="260" y1="58" x2="260" y2="170"/>
+                  <!-- Banda lateral der -->
+                  <line x1="294" y1="58" x2="294" y2="170"/>
+                  <line x1="326" y1="58" x2="326" y2="170"/>
+                </g>
+
+                <!-- Voladizo derecho sombreado sutilmente para Mux -->
+                <rect x="231" y="52" width="119" height="124" fill="rgba(5,150,105,0.07)"/>
+
+                <!-- Planos críticos de flexión en caras de columna -->
+                <line x1="231" y1="46" x2="231" y2="182" stroke="#059669" stroke-width="2.5" stroke-dasharray="5,3"/>
+                <line x1="64" y1="130" x2="350" y2="130" stroke="#059669" stroke-width="1.8" stroke-dasharray="5,3"/>
+
+                <!-- Columna central -->
+                <rect x="183" y="98" width="48" height="32" fill="#CBD5E1" stroke="#0F172A" stroke-width="1.8"/>
+                <text x="207" y="117" fill="#0F172A" font-size="8" font-weight="800" text-anchor="middle">c<tspan dy="1.8" font-size="6.2">x</tspan><tspan dy="-1.8">×c</tspan><tspan dy="1.8" font-size="6.2">y</tspan></text>
+
+                <!-- Etiquetas de planos críticos y banda -->
+                <line x1="147" y1="43" x2="267" y2="43" stroke="#2563EB" stroke-width="1.2" marker-start="url(#mf3-arr-blue)" marker-end="url(#mf3-arr-blue)"/>
+                <text x="207" y="36" fill="#1D4ED8" font-size="7.8" font-weight="800" text-anchor="middle">Banda central B (γ<tspan dy="1.8" font-size="6">s</tspan><tspan dy="-1.8">·A</tspan><tspan dy="1.8" font-size="6">sB</tspan><tspan dy="-1.8">)</tspan></text>
+
+                <rect x="255" y="79" width="76" height="29" rx="4" fill="#FFFFFF" fill-opacity="0.92" stroke="#A7F3D0" stroke-width="0.9"/>
+                <text x="293" y="91" fill="#065F46" font-size="7.6" font-weight="800" text-anchor="middle">Cara crítica M<tspan dy="1.8" font-size="5.8">ux</tspan></text>
+                <text x="293" y="103" fill="#047857" font-size="7.1" text-anchor="middle">(voladizo l<tspan dy="1.5" font-size="5.6">vx</tspan><tspan dy="-1.5">)</tspan></text>
+                <rect x="69" y="135" width="70" height="16" rx="4" fill="#FFFFFF" fill-opacity="0.92" stroke="#A7F3D0" stroke-width="0.9"/>
+                <text x="104" y="146" fill="#065F46" font-size="7.3" font-weight="800" text-anchor="middle">Cara crítica M<tspan dy="1.6" font-size="5.6">uy</tspan></text>
+
+                <!-- Cotas globales B y L -->
+                <line x1="48" y1="54" x2="48" y2="174" stroke="#475569" stroke-width="1.2" marker-start="url(#mf3-arr-slate)" marker-end="url(#mf3-arr-slate)"/>
+                <text x="38" y="118" fill="#0F172A" font-size="9" font-weight="800" text-anchor="middle">B</text>
+                <line x1="66" y1="194" x2="348" y2="194" stroke="#475569" stroke-width="1.2" marker-start="url(#mf3-arr-slate)" marker-end="url(#mf3-arr-slate)"/>
+                <text x="207" y="206" fill="#0F172A" font-size="9" font-weight="800" text-anchor="middle">L (&gt; B, β = L/B)</text>
+
+                <!-- Barra resumen inferior -->
+                <rect x="14" y="214" width="386" height="28" rx="5" fill="#ECFDF5" stroke="#A7F3D0"/>
+                <text x="207" y="226" fill="#065F46" font-size="7.9" font-weight="800" text-anchor="middle">M<tspan dy="1.8" font-size="6">ux</tspan><tspan dy="-1.8"> = q</tspan><tspan dy="1.8" font-size="6">u</tspan><tspan dy="-1.8">·B·l</tspan><tspan dy="1.8" font-size="6">vx</tspan><tspan dy="-1.8">²/2  |  M</tspan><tspan dy="1.8" font-size="6">uy</tspan><tspan dy="-1.8"> = q</tspan><tspan dy="1.8" font-size="6">u</tspan><tspan dy="-1.8">·L·l</tspan><tspan dy="1.8" font-size="6">vy</tspan><tspan dy="-1.8">²/2  |  γ</tspan><tspan dy="1.8" font-size="6">s</tspan><tspan dy="-1.8"> = 2/(β+1)</tspan></text>
+                <text x="207" y="238" fill="#334155" font-size="7.3" text-anchor="middle">Refuerzo mínimo por retracción y temperatura: A<tspan dy="1.5" font-size="5.8">s,mín</tspan><tspan dy="-1.5"> = 0.0018·b·h (NSR-10 C.7.12)</tspan></text>
+              </g>
+            </svg>
+            <figcaption class="diagram-caption"><strong>Figura 7.2.3 (Modo 3 — Flexión y Banda Central):</strong> Deformada en voladizo con fisuración inferior en la cara de la columna (izquierda) y distribución de la banda central de ancho $B$ en zapatas rectangulares (derecha).</figcaption>
+          </figure>
+
+          <!-- Figura 7.2.4: Aplastamiento en la Base y Espigos (Dowels) -->
+          <figure class="diagram-figure" style="max-width: 880px; margin: 1.1rem auto;">
+            <svg class="diagram-svg" viewBox="0 0 880 320" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="background: #FFFFFF; border-radius: 10px; border: 1px solid #CBD5E1; font-family: Inter, -apple-system, sans-serif; display: block;" role="img" aria-label="Modo de Falla 4: Aplastamiento en la Base de Columna y Transferencia por Espigos">
+              <defs>
+                <filter id="mf4-shadow" x="-4%" y="-4%" width="108%" height="110%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
+                </filter>
+                <marker id="mf4-arr-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+                </marker>
+                <marker id="mf4-arr-amber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+                </marker>
+                <marker id="mf4-arr-slate" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+                </marker>
+              </defs>
+
+              <!-- Banner superior -->
+              <rect x="0" y="0" width="880" height="40" rx="10" fill="#F8FAFC"/>
+              <line x1="0" y1="40" x2="880" y2="40" stroke="#E2E8F0" stroke-width="1.2"/>
+              <text x="20" y="25" fill="#0F172A" font-size="11.5" font-weight="800" letter-spacing="0.015em">
+                FIGURA 7.2.4 • MODO 4: APLASTAMIENTO EN LA INTERFAZ COLUMNA–ZAPATA Y ESPIGOS (DOWELS)
+              </text>
+              <rect x="676" y="9" width="186" height="22" rx="11" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+              <text x="769" y="24" fill="#065F46" font-size="9.5" font-weight="700" text-anchor="middle">NSR-10 C.15.8 / C.10.14</text>
+
+              <!-- PANEL IZQUIERDO: FORMA DE LA FALLA Y CONO DE DISPERSIÓN 1V:2H -->
+              <g transform="translate(18, 50)">
+                <rect x="0" y="0" width="414" height="254" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" filter="url(#mf4-shadow)"/>
+                <rect x="0" y="0" width="414" height="4" rx="2" fill="#D97706"/>
+                <text x="207" y="22" fill="#B45309" font-size="9.5" font-weight="800" text-anchor="middle">FORMA DE LA FALLA: APLASTAMIENTO LOCAL Y TRONCO 1V : 2H</text>
+
+                <!-- Carga axial Pu -->
+                <line x1="207" y1="30" x2="207" y2="46" stroke="#DC2626" stroke-width="2.6" marker-end="url(#mf4-arr-red)"/>
+                <text x="220" y="42" fill="#DC2626" font-size="9.5" font-weight="800">P<tspan dy="2" font-size="7">u</tspan></text>
+
+                <!-- Columna -->
+                <rect x="177" y="48" width="60" height="50" fill="#CBD5E1" stroke="#0F172A" stroke-width="1.8"/>
+                <text x="170" y="68" fill="#334155" font-size="7.5" font-weight="700" text-anchor="end">Columna</text>
+                <text x="170" y="79" fill="#475569" font-size="7.2" text-anchor="end">(f'<tspan dy="1.5" font-size="5.8">c,col</tspan><tspan dy="-1.5">)</tspan></text>
+
+                <!-- Cuerpo de la zapata (h = 56px de y=98 a y=154 para pendiente exacta 1V:2H -> dx = 112px) -->
+                <rect x="44" y="98" width="326" height="58" fill="#F1F5F9" stroke="#334155" stroke-width="1.8"/>
+
+                <!-- Tronco de pirámide de dispersión de esfuerzos 1V:2H exacto -->
+                <polygon points="177,98 237,98 349,154 65,154" fill="rgba(217,119,6,0.15)" stroke="#D97706" stroke-width="1.8" stroke-dasharray="5,3"/>
+
+                <!-- Triángulo de pendiente 1V : 2H -->
+                <polyline points="273,116 305,116 305,132" fill="none" stroke="#B45309" stroke-width="1.3"/>
+                <text x="290" y="112" fill="#B45309" font-size="7.5" font-weight="800" text-anchor="middle">2H</text>
+                <text x="316" y="127" fill="#B45309" font-size="7.5" font-weight="800" text-anchor="middle">1V</text>
+
+                <!-- Zona de aplastamiento local en interfaz A1 -->
+                <rect x="177" y="95" width="60" height="6" fill="#DC2626" fill-opacity="0.75"/>
+                <text x="246" y="88" fill="#B91C1C" font-size="7.6" font-weight="800">Interfaz crítica A<tspan dy="1.8" font-size="6">1</tspan></text>
+
+                <!-- Parrilla inferior -->
+                <line x1="54" y1="146" x2="360" y2="146" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/>
+
+                <!-- Espigos (Dowels) con gancho a 90° apoyados sobre parrilla -->
+                <path d="M 188,58 L 188,142 L 154,142" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M 226,58 L 226,142 L 260,142" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="148" y="138" fill="#B91C1C" font-size="7.4" font-weight="800" text-anchor="end" style="paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px;">Espigos</text>
+
+                <!-- Cota longitud de desarrollo a compresión ldc -->
+                <line x1="205" y1="101" x2="205" y2="140" stroke="#475569" stroke-width="1.2" marker-start="url(#mf4-arr-slate)" marker-end="url(#mf4-arr-slate)"/>
+                <text x="210" y="123" fill="#0F172A" font-size="7.8" font-weight="800" text-anchor="start">l<tspan dy="1.8" font-size="6">dc</tspan></text>
+
+                <!-- Etiquetas A1 y A2 en corte -->
+                <line x1="67" y1="168" x2="347" y2="168" stroke="#D97706" stroke-width="1.2" marker-start="url(#mf4-arr-amber)" marker-end="url(#mf4-arr-amber)"/>
+                <text x="207" y="180" fill="#B45309" font-size="8" font-weight="800" text-anchor="middle">Base proyectada A<tspan dy="1.8" font-size="6">2</tspan><tspan dy="-1.8"> (dispersión confinada 1V:2H)</tspan></text>
+                <text x="207" y="196" fill="#1E40AF" font-size="7.5" text-anchor="middle">Concreto zapata (f'<tspan dy="1.5" font-size="5.8">c,zap</tspan><tspan dy="-1.5">) confina lateralmente la zona bajo A</tspan><tspan dy="1.5" font-size="5.8">1</tspan></text>
+
+                <!-- Barra resumen inferior -->
+                <rect x="14" y="212" width="386" height="30" rx="5" fill="#FFFBEB" stroke="#FDE68A"/>
+                <text x="207" y="225" fill="#92400E" font-size="7.9" font-weight="800" text-anchor="middle">Si P<tspan dy="1.8" font-size="6">u</tspan><tspan dy="-1.8"> &gt; φP</tspan><tspan dy="1.8" font-size="6">n</tspan><tspan dy="-1.8">: transferir exceso con espigos a compresión o ampliar con pedestal</tspan></text>
+                <text x="207" y="237" fill="#475569" font-size="7.3" text-anchor="middle">Anclaje mínimo dentro de la zapata: d ≥ l<tspan dy="1.5" font-size="5.8">dc</tspan><tspan dy="-1.5"> y recubrimiento inferior r = 75 mm</tspan></text>
+              </g>
+
+              <!-- PANEL DERECHO: SECCIONES CRÍTICAS A1 Y A2 EN PLANTA -->
+              <g transform="translate(448, 50)">
+                <rect x="0" y="0" width="414" height="254" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" filter="url(#mf4-shadow)"/>
+                <rect x="0" y="0" width="414" height="4" rx="2" fill="#059669"/>
+                <text x="207" y="22" fill="#065F46" font-size="9.5" font-weight="800" text-anchor="middle">PLANTA: HUELLA CARGADA A<tspan dy="1.8" font-size="7">1</tspan><tspan dy="-1.8"> VS. PROYECCIÓN CONFINADA A</tspan><tspan dy="1.8" font-size="7">2</tspan></text>
+
+                <!-- Zapata L x B -->
+                <rect x="72" y="44" width="270" height="138" fill="#F8FAFC" stroke="#334155" stroke-width="1.8"/>
+
+                <!-- Proyección A2 contenida dentro de la zapata -->
+                <rect x="108" y="58" width="198" height="110" fill="rgba(217,119,6,0.12)" stroke="#D97706" stroke-width="2.2" stroke-dasharray="5,3"/>
+
+                <!-- Líneas diagonales de semejanza geométrica A1 -> A2 -->
+                <g stroke="#D97706" stroke-width="1.1" stroke-dasharray="3,2" opacity="0.75">
+                  <line x1="179" y1="93" x2="108" y2="58"/>
+                  <line x1="235" y1="93" x2="306" y2="58"/>
+                  <line x1="179" y1="133" x2="108" y2="168"/>
+                  <line x1="235" y1="133" x2="306" y2="168"/>
+                </g>
+
+                <!-- Área cargada A1 (Base columna) -->
+                <rect x="179" y="93" width="56" height="40" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.2"/>
+                <text x="207" y="116" fill="#991B1B" font-size="8.8" font-weight="800" text-anchor="middle">A<tspan dy="2" font-size="6.6">1</tspan></text>
+
+                <!-- 4 espigos en esquinas de A1 -->
+                <circle cx="187" cy="101" r="3" fill="#DC2626"/>
+                <circle cx="227" cy="101" r="3" fill="#DC2626"/>
+                <circle cx="187" cy="125" r="3" fill="#DC2626"/>
+                <circle cx="227" cy="125" r="3" fill="#DC2626"/>
+
+                <!-- Etiquetas A2 y factor de confinamiento -->
+                <text x="207" y="74" fill="#B45309" font-size="8.2" font-weight="800" text-anchor="middle">Área A<tspan dy="1.8" font-size="6.4">2</tspan><tspan dy="-1.8"> (semejante a A</tspan><tspan dy="1.8" font-size="6.4">1</tspan><tspan dy="-1.8">, contenida en B×L)</tspan></text>
+                <rect x="147" y="143" width="120" height="18" rx="4" fill="#FFFFFF" stroke="#FDE68A"/>
+                <text x="207" y="155" fill="#065F46" font-size="7.8" font-weight="800" text-anchor="middle">Factor: √(A<tspan dy="1.5" font-size="6">2</tspan><tspan dy="-1.5">/A</tspan><tspan dy="1.5" font-size="6">1</tspan><tspan dy="-1.5">) ≤ 2.0</tspan></text>
+
+                <!-- Cotas globales B y L -->
+                <line x1="56" y1="46" x2="56" y2="180" stroke="#475569" stroke-width="1.2" marker-start="url(#mf4-arr-slate)" marker-end="url(#mf4-arr-slate)"/>
+                <text x="46" y="116" fill="#0F172A" font-size="9" font-weight="800" text-anchor="middle">B</text>
+                <line x1="74" y1="195" x2="340" y2="195" stroke="#475569" stroke-width="1.2" marker-start="url(#mf4-arr-slate)" marker-end="url(#mf4-arr-slate)"/>
+                <text x="207" y="206" fill="#0F172A" font-size="9" font-weight="800" text-anchor="middle">L</text>
+
+                <!-- Barra resumen inferior -->
+                <rect x="14" y="212" width="386" height="30" rx="5" fill="#ECFDF5" stroke="#A7F3D0"/>
+                <text x="207" y="225" fill="#065F46" font-size="7.9" font-weight="800" text-anchor="middle">φP<tspan dy="1.8" font-size="6">n,zap</tspan><tspan dy="-1.8"> = 0.65·0.85·f'</tspan><tspan dy="1.8" font-size="6">c,zap</tspan><tspan dy="-1.8">·A</tspan><tspan dy="1.8" font-size="6">1</tspan><tspan dy="-1.8">·min(2.0, √(A</tspan><tspan dy="1.8" font-size="6">2</tspan><tspan dy="-1.8">/A</tspan><tspan dy="1.8" font-size="6">1</tspan><tspan dy="-1.8">))</tspan></text>
+                <text x="207" y="237" fill="#334155" font-size="7.3" text-anchor="middle">Verificación doble: base columna (sin factor √) y zapata • A<tspan dy="1.5" font-size="5.8">s,esp,mín</tspan><tspan dy="-1.5"> = 0.005·A</tspan><tspan dy="1.5" font-size="5.8">1</tspan><tspan dy="-1.5"> (≥ 4 barras)</tspan></text>
+              </g>
+            </svg>
+            <figcaption class="diagram-caption"><strong>Figura 7.2.4 (Modo 4 — Aplastamiento y Espigos):</strong> Dispersión confinada $1\text{V}:2\text{H}$ y anclaje $l_{dc}$ de espigos en corte (izquierda) y relación geométrica $A_1 \to A_2$ en planta (derecha).</figcaption>
+          </figure>
+        </div>
 
         <!-- SUBSECCIÓN 2.1: REFUERZO SUPERIOR Y CRITERIO DE PEDESTAL -->
         <div id="sec-refuerzo-superior-pedestal" style="margin-top: 1.85rem;">

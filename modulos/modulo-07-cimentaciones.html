@@ -1805,32 +1805,52 @@
             <div class="sim-controls">
               <div class="control-group">
                 <div class="control-label"><span>Carga Muerta $P_D$ y Viva $P_L$</span></div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem;">
                   <div>
-                    <span style="font-size: 0.72rem; color: var(--text-muted);">PD (kN)</span>
-                    <input id="sim71-pd" type="range" min="100" max="3000" step="10" value="980" oninput="updateSim71()" />
-                    <span id="val-sim71-pd" class="control-value" style="display:block; text-align:right;">980 kN</span>
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; margin-bottom: 0.2rem;">
+                      <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">P<sub>D</sub></span>
+                      <div class="sim-input-box-wrap">
+                        <input id="sim71-pd-num" type="number" min="0" max="15000" step="1" value="980" class="sim-num-input" style="width: 72px; height: 25px; font-size: 0.78rem;" oninput="syncSim71Input('pd', 'num')" onchange="syncSim71Input('pd', 'num')" />
+                        <span class="sim-input-unit">kN</span>
+                      </div>
+                    </div>
+                    <input id="sim71-pd" type="range" min="100" max="3000" step="10" value="980" oninput="syncSim71Input('pd', 'slider')" />
                   </div>
                   <div>
-                    <span style="font-size: 0.72rem; color: var(--text-muted);">PL (kN)</span>
-                    <input id="sim71-pl" type="range" min="50" max="2000" step="10" value="686" oninput="updateSim71()" />
-                    <span id="val-sim71-pl" class="control-value" style="display:block; text-align:right;">686 kN</span>
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; margin-bottom: 0.2rem;">
+                      <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">P<sub>L</sub></span>
+                      <div class="sim-input-box-wrap">
+                        <input id="sim71-pl-num" type="number" min="0" max="15000" step="1" value="686" class="sim-num-input" style="width: 72px; height: 25px; font-size: 0.78rem;" oninput="syncSim71Input('pl', 'num')" onchange="syncSim71Input('pl', 'num')" />
+                        <span class="sim-input-unit">kN</span>
+                      </div>
+                    </div>
+                    <input id="sim71-pl" type="range" min="50" max="2000" step="10" value="686" oninput="syncSim71Input('pl', 'slider')" />
                   </div>
                 </div>
               </div>
 
               <div class="control-group">
                 <div class="control-label"><span>Momentos Flectores Biaxiales Mayorados</span></div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem;">
                   <div>
-                    <span style="font-size: 0.72rem; color: var(--text-muted);">Mux (actúa en B)</span>
-                    <input id="sim71-mux" type="range" min="0" max="600" step="5" value="0" oninput="updateSim71()" />
-                    <span id="val-sim71-mux" class="control-value" style="display:block; text-align:right;">0 kN·m</span>
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; margin-bottom: 0.2rem;">
+                      <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);" title="Momento alrededor del eje X (actúa en dirección B)">M<sub>ux</sub> (B)</span>
+                      <div class="sim-input-box-wrap">
+                        <input id="sim71-mux-num" type="number" min="0" max="5000" step="1" value="0" class="sim-num-input" style="width: 68px; height: 25px; font-size: 0.78rem;" oninput="syncSim71Input('mux', 'num')" onchange="syncSim71Input('mux', 'num')" />
+                        <span class="sim-input-unit">kN·m</span>
+                      </div>
+                    </div>
+                    <input id="sim71-mux" type="range" min="0" max="600" step="5" value="0" oninput="syncSim71Input('mux', 'slider')" />
                   </div>
                   <div>
-                    <span style="font-size: 0.72rem; color: var(--text-muted);">Muy (actúa en L)</span>
-                    <input id="sim71-muy" type="range" min="0" max="600" step="5" value="0" oninput="updateSim71()" />
-                    <span id="val-sim71-muy" class="control-value" style="display:block; text-align:right;">0 kN·m</span>
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; margin-bottom: 0.2rem;">
+                      <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);" title="Momento alrededor del eje Y (actúa en dirección L)">M<sub>uy</sub> (L)</span>
+                      <div class="sim-input-box-wrap">
+                        <input id="sim71-muy-num" type="number" min="0" max="5000" step="1" value="0" class="sim-num-input" style="width: 68px; height: 25px; font-size: 0.78rem;" oninput="syncSim71Input('muy', 'num')" onchange="syncSim71Input('muy', 'num')" />
+                        <span class="sim-input-unit">kN·m</span>
+                      </div>
+                    </div>
+                    <input id="sim71-muy" type="range" min="0" max="600" step="5" value="0" oninput="syncSim71Input('muy', 'slider')" />
                   </div>
                 </div>
               </div>
@@ -1838,29 +1858,50 @@
               <div class="control-group">
                 <div class="control-label">
                   <span>Capacidad admisible $q_{\text{adm}}$</span>
-                  <span id="val-sim71-qadm" class="control-value">245 kPa</span>
+                  <div class="sim-input-box-wrap">
+                    <input id="sim71-qadm-num" type="number" min="30" max="2500" step="1" value="245" class="sim-num-input" style="width: 78px; height: 26px; font-size: 0.8rem;" oninput="syncSim71Input('qadm', 'num')" onchange="syncSim71Input('qadm', 'num')" />
+                    <span class="sim-input-unit">kPa</span>
+                  </div>
                 </div>
-                <input id="sim71-qadm" type="range" min="80" max="500" step="5" value="245" oninput="updateSim71()" />
+                <input id="sim71-qadm" type="range" min="80" max="500" step="5" value="245" oninput="syncSim71Input('qadm', 'slider')" />
               </div>
 
               <div class="control-group">
                 <div class="control-label"><span>Profundidad $D_f$ (m) y Peso $\gamma_s$ (kN/m³)</span></div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem;">
-                  <input id="sim71-df" type="number" min="0.8" max="4.0" step="0.1" value="1.50" onchange="updateSim71()" style="padding: 0.4rem; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-main); font-weight: 600;" />
-                  <input id="sim71-gammas" type="number" min="14" max="22" step="0.5" value="17.0" onchange="updateSim71()" style="padding: 0.4rem; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-main); font-weight: 600;" />
+                  <input id="sim71-df" type="number" min="0.8" max="4.0" step="0.1" value="1.50" oninput="updateSim71()" onchange="updateSim71()" style="padding: 0.4rem; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-main); font-weight: 600;" />
+                  <input id="sim71-gammas" type="number" min="14" max="22" step="0.5" value="17.0" oninput="updateSim71()" onchange="updateSim71()" style="padding: 0.4rem; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-main); font-weight: 600;" />
                 </div>
               </div>
 
               <div class="control-group">
-                <div class="control-label"><span>Largo $L$ (eje X) y Ancho $B$ (eje Y)</span></div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem;">
-                  <div>
-                    <input id="sim71-l" type="range" min="1.0" max="5.5" step="0.05" value="2.80" oninput="updateSim71()" />
-                    <span id="val-sim71-l" class="control-value" style="display:block; text-align:right;">2.80 m</span>
+                <div class="control-label" style="align-items: center; gap: 0.4rem; flex-wrap: wrap;">
+                  <span id="sim71-lb-title">Dimensiones en Planta ($L \times B$)</span>
+                  <label for="sim71-square" style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.74rem; font-weight: 700; color: var(--brand-primary); background: var(--bg-subtle, #EFF6FF); border: 1px solid var(--border-strong, #BFDBFE); padding: 0.16rem 0.5rem; border-radius: 999px; cursor: pointer; user-select: none;">
+                    <input id="sim71-square" type="checkbox" checked onchange="toggleSim71Square()" style="accent-color: #2563EB; width: 14px; height: 14px; cursor: pointer; margin: 0;" />
+                    <span>Zapata cuadrada (L = B)</span>
+                  </label>
+                </div>
+                <div id="sim71-lb-grid" style="display: grid; grid-template-columns: 1fr; gap: 0.55rem;">
+                  <div id="sim71-l-wrap">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; margin-bottom: 0.2rem;">
+                      <span id="sim71-l-label" style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">Lado L = B</span>
+                      <div class="sim-input-box-wrap">
+                        <input id="sim71-l-num" type="number" min="0.50" max="15.00" step="0.01" value="2.80" class="sim-num-input" style="width: 72px; height: 25px; font-size: 0.78rem;" oninput="syncSim71Input('l', 'num')" onchange="syncSim71Input('l', 'num')" />
+                        <span class="sim-input-unit">m</span>
+                      </div>
+                    </div>
+                    <input id="sim71-l" type="range" min="1.0" max="5.5" step="0.05" value="2.80" oninput="syncSim71Input('l', 'slider')" />
                   </div>
-                  <div>
-                    <input id="sim71-b" type="range" min="1.0" max="5.5" step="0.05" value="2.80" oninput="updateSim71()" />
-                    <span id="val-sim71-b" class="control-value" style="display:block; text-align:right;">2.80 m</span>
+                  <div id="sim71-b-wrap" style="display: none;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; margin-bottom: 0.2rem;">
+                      <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">Ancho B (Y)</span>
+                      <div class="sim-input-box-wrap">
+                        <input id="sim71-b-num" type="number" min="0.50" max="15.00" step="0.01" value="2.80" class="sim-num-input" style="width: 72px; height: 25px; font-size: 0.78rem;" oninput="syncSim71Input('b', 'num')" onchange="syncSim71Input('b', 'num')" />
+                        <span class="sim-input-unit">m</span>
+                      </div>
+                    </div>
+                    <input id="sim71-b" type="range" min="1.0" max="5.5" step="0.05" value="2.80" oninput="syncSim71Input('b', 'slider')" />
                   </div>
                 </div>
               </div>
@@ -1868,9 +1909,12 @@
               <div class="control-group">
                 <div class="control-label">
                   <span>Espesor total zapata $h$</span>
-                  <span id="val-sim71-h" class="control-value">60 cm</span>
+                  <div class="sim-input-box-wrap">
+                    <input id="sim71-h-num" type="number" min="20" max="250" step="1" value="60" class="sim-num-input" style="width: 78px; height: 26px; font-size: 0.8rem;" oninput="syncSim71Input('h', 'num')" onchange="syncSim71Input('h', 'num')" />
+                    <span class="sim-input-unit">cm</span>
+                  </div>
                 </div>
-                <input id="sim71-h" type="range" min="25" max="130" step="5" value="60" oninput="updateSim71()" />
+                <input id="sim71-h" type="range" min="25" max="130" step="5" value="60" oninput="syncSim71Input('h', 'slider')" />
               </div>
 
               <div class="control-group">

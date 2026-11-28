@@ -59,35 +59,111 @@ function drawGridMod07(ctx, W, H, pal) {
  * SIMULADOR 7.1: ZAPATAS AISLADAS (CONCÉNTRICAS Y EXCÉNTRICAS)
  * ============================================================================
  */
+function sim71ReadVal(field, fallback) {
+  const numEl = document.getElementById(`sim71-${field}-num`);
+  const sliderEl = document.getElementById(`sim71-${field}`);
+  if (numEl && numEl.value !== '' && Number.isFinite(parseFloat(numEl.value))) {
+    return parseFloat(numEl.value);
+  }
+  if (sliderEl && Number.isFinite(parseFloat(sliderEl.value))) {
+    return parseFloat(sliderEl.value);
+  }
+  return fallback;
+}
+
+function syncSim71Input(field, source) {
+  const sliderEl = document.getElementById(`sim71-${field}`);
+  const numEl = document.getElementById(`sim71-${field}-num`);
+  if (!sliderEl || !numEl) return;
+
+  let val;
+  if (source === 'slider') {
+    val = parseFloat(sliderEl.value);
+    if (!Number.isFinite(val)) return;
+    numEl.value = (field === 'l' || field === 'b') ? val.toFixed(2) : val;
+  } else {
+    val = parseFloat(numEl.value);
+    if (!Number.isFinite(val)) return;
+    const sMin = parseFloat(sliderEl.min);
+    const sMax = parseFloat(sliderEl.max);
+    sliderEl.value = Math.min(sMax, Math.max(sMin, val));
+  }
+
+  // Si modo zapata cuadrada está activo y se modifica L, igualar B = L
+  const sqCheck = document.getElementById('sim71-square');
+  if (field === 'l' && sqCheck && sqCheck.checked) {
+    const bSlider = document.getElementById('sim71-b');
+    const bNum = document.getElementById('sim71-b-num');
+    if (bNum) bNum.value = Number.isFinite(val) ? val.toFixed(2) : numEl.value;
+    if (bSlider) {
+      const bMin = parseFloat(bSlider.min);
+      const bMax = parseFloat(bSlider.max);
+      bSlider.value = Math.min(bMax, Math.max(bMin, val));
+    }
+  }
+
+  updateSim71();
+}
+
+function toggleSim71Square(runUpdate = true) {
+  const sqCheck = document.getElementById('sim71-square');
+  const lbGrid = document.getElementById('sim71-lb-grid');
+  const bWrap = document.getElementById('sim71-b-wrap');
+  const lLabel = document.getElementById('sim71-l-label');
+  if (!sqCheck || !lbGrid || !bWrap) return;
+
+  const isSquare = sqCheck.checked;
+  if (isSquare) {
+    bWrap.style.display = 'none';
+    lbGrid.style.gridTemplateColumns = '1fr';
+    if (lLabel) lLabel.textContent = 'Lado L = B';
+    const lVal = sim71ReadVal('l', 2.80);
+    const bNum = document.getElementById('sim71-b-num');
+    const bSlider = document.getElementById('sim71-b');
+    if (bNum) bNum.value = lVal.toFixed(2);
+    if (bSlider) {
+      bSlider.value = Math.min(parseFloat(bSlider.max), Math.max(parseFloat(bSlider.min), lVal));
+    }
+  } else {
+    bWrap.style.display = '';
+    lbGrid.style.gridTemplateColumns = '1fr 1fr';
+    if (lLabel) lLabel.textContent = 'Largo L (X)';
+  }
+
+  if (runUpdate) updateSim71();
+}
+
 function updateSim71() {
   const pdInput = document.getElementById('sim71-pd');
   if (!pdInput) return;
 
-  const PD      = parseFloat(pdInput.value);                                // kN
-  const PL      = parseFloat(document.getElementById('sim71-pl').value);    // kN
-  const Mux     = parseFloat(document.getElementById('sim71-mux').value);   // kN·m (alrededor del eje X)
-  const Muy     = parseFloat(document.getElementById('sim71-muy').value);   // kN·m (alrededor del eje Y)
-  const qadm    = parseFloat(document.getElementById('sim71-qadm').value);  // kPa (kN/m²)
-  const Df      = parseFloat(document.getElementById('sim71-df').value);    // m
-  const gammaS  = parseFloat(document.getElementById('sim71-gammas').value);// kN/m³
-  const B       = parseFloat(document.getElementById('sim71-b').value);     // m (ancho en Y)
-  const L       = parseFloat(document.getElementById('sim71-l').value);     // m (largo en X)
-  const hCm     = parseFloat(document.getElementById('sim71-h').value);     // cm
-  const cxCm    = parseFloat(document.getElementById('sim71-cx').value);    // cm (lado col en X)
-  const cyCm    = parseFloat(document.getElementById('sim71-cy').value);    // cm (lado col en Y)
-  const fc      = parseFloat(document.getElementById('sim71-fc').value);    // MPa
-  const barKey  = document.getElementById('sim71-bar').value;               // '4', '5', '6', '7', '8'
-  const fy      = 420.0;                                                    // MPa
+  const sqCheck = document.getElementById('sim71-square');
+  const PD      = Math.max(0, sim71ReadVal('pd', 980));                               // kN
+  const PL      = Math.max(0, sim71ReadVal('pl', 686));                               // kN
+  const Mux     = Math.max(0, sim71ReadVal('mux', 0));                                // kN·m (alrededor del eje X)
+  const Muy     = Math.max(0, sim71ReadVal('muy', 0));                                // kN·m (alrededor del eje Y)
+  const qadm    = Math.max(10, sim71ReadVal('qadm', 245));                            // kPa (kN/m²)
+  const Df      = parseFloat(document.getElementById('sim71-df').value) || 1.50;      // m
+  const gammaS  = parseFloat(document.getElementById('sim71-gammas').value) || 17.0;  // kN/m³
+  const L       = Math.max(0.40, sim71ReadVal('l', 2.80));                            // m (largo en X)
+  const B       = (sqCheck && sqCheck.checked) ? L : Math.max(0.40, sim71ReadVal('b', 2.80)); // m (ancho en Y)
+  const hCm     = Math.max(15, sim71ReadVal('h', 60));                                // cm
+  const cxCm    = parseFloat(document.getElementById('sim71-cx').value) || 45;        // cm (lado col en X)
+  const cyCm    = parseFloat(document.getElementById('sim71-cy').value) || 45;        // cm (lado col en Y)
+  const fc      = parseFloat(document.getElementById('sim71-fc').value);              // MPa
+  const barKey  = document.getElementById('sim71-bar').value;                         // '4', '5', '6', '7', '8'
+  const fy      = 420.0;                                                              // MPa
 
-  // Actualizar etiquetas de control
-  document.getElementById('val-sim71-pd').textContent   = `${PD.toFixed(0)} kN`;
-  document.getElementById('val-sim71-pl').textContent   = `${PL.toFixed(0)} kN`;
-  document.getElementById('val-sim71-mux').textContent  = `${Mux.toFixed(0)} kN·m`;
-  document.getElementById('val-sim71-muy').textContent  = `${Muy.toFixed(0)} kN·m`;
-  document.getElementById('val-sim71-qadm').textContent = `${qadm.toFixed(0)} kPa`;
-  document.getElementById('val-sim71-b').textContent    = `${B.toFixed(2)} m`;
-  document.getElementById('val-sim71-l').textContent    = `${L.toFixed(2)} m`;
-  document.getElementById('val-sim71-h').textContent    = `${hCm.toFixed(0)} cm`;
+  // Mantener etiquetas heredadas actualizadas si existieran
+  const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  setTxt('val-sim71-pd', `${PD.toFixed(0)} kN`);
+  setTxt('val-sim71-pl', `${PL.toFixed(0)} kN`);
+  setTxt('val-sim71-mux', `${Mux.toFixed(0)} kN·m`);
+  setTxt('val-sim71-muy', `${Muy.toFixed(0)} kN·m`);
+  setTxt('val-sim71-qadm', `${qadm.toFixed(0)} kPa`);
+  setTxt('val-sim71-b', `${B.toFixed(2)} m`);
+  setTxt('val-sim71-l', `${L.toFixed(2)} m`);
+  setTxt('val-sim71-h', `${hCm.toFixed(0)} cm`);
 
   const hMm = hCm * 10.0;
   const cxMm = cxCm * 10.0;
@@ -673,13 +749,19 @@ function loadSim71Preset(key) {
   const set = (id, v) => {
     const el = document.getElementById(id);
     if (el) el.value = v;
+    const numEl = document.getElementById(`${id}-num`);
+    if (numEl) {
+      numEl.value = (id === 'sim71-l' || id === 'sim71-b') ? Number(v).toFixed(2) : v;
+    }
   };
+  let isSquare = false;
   if (key === 'ej71_cuadrada') {
     // Ejemplo 7.1: 100 tonf D, 70 tonf L, col 45x45 cm, qadm = 25 ton/m2 = 245 kPa, Df = 1.5 m, B=L=2.80 m, h=60 cm
     set('sim71-pd', 980); set('sim71-pl', 686); set('sim71-mux', 0); set('sim71-muy', 0);
     set('sim71-qadm', 245); set('sim71-df', 1.50); set('sim71-gammas', 17.0);
     set('sim71-b', 2.80); set('sim71-l', 2.80); set('sim71-h', 60);
     set('sim71-cx', 45); set('sim71-cy', 45); set('sim71-fc', '28'); set('sim71-bar', '8');
+    isSquare = true;
   } else if (key === 'ej72_excentrica') {
     // Ejemplo 7.2: Pu = 1.2(820)+1.6(510) = 1800 kN, Momento 220 kN·m a lo largo de L (Muy=220), 2.60 x 3.20 m, h = 65 cm
     set('sim71-pd', 820); set('sim71-pl', 510); set('sim71-mux', 0); set('sim71-muy', 220);
@@ -698,12 +780,14 @@ function loadSim71Preset(key) {
     set('sim71-qadm', 280); set('sim71-df', 1.50); set('sim71-gammas', 18.0);
     set('sim71-b', 3.00); set('sim71-l', 3.00); set('sim71-h', 40);
     set('sim71-cx', 35); set('sim71-cy', 35); set('sim71-fc', '21'); set('sim71-bar', '6');
+    isSquare = true;
   } else if (key === 'ej76_aplastamiento') {
     // Ejemplo 7.6: Columna 45x45 cm, Pu = 3400 kN, zapata 3.20x3.20 m, h=80 cm (segura a cortante), f'c,zap = 21 MPa
     set('sim71-pd', 1400); set('sim71-pl', 1075); set('sim71-mux', 0); set('sim71-muy', 0);
     set('sim71-qadm', 280); set('sim71-df', 1.50); set('sim71-gammas', 18.0);
     set('sim71-b', 3.20); set('sim71-l', 3.20); set('sim71-h', 80);
     set('sim71-cx', 45); set('sim71-cy', 45); set('sim71-fc', '21'); set('sim71-bar', '7');
+    isSquare = true;
   } else if (key === 'ej77_corrido') {
     // Ejemplo 7.7: Cimiento corrido por franja 1.00 m bajo muro bw = 20 cm, B = 2.10 m, h = 40 cm
     set('sim71-pd', 180); set('sim71-pl', 80); set('sim71-mux', 0); set('sim71-muy', 0);
@@ -711,6 +795,9 @@ function loadSim71Preset(key) {
     set('sim71-b', 2.10); set('sim71-l', 1.00); set('sim71-h', 40);
     set('sim71-cx', 100); set('sim71-cy', 20); set('sim71-fc', '21'); set('sim71-bar', '5');
   }
+  const sqCheck = document.getElementById('sim71-square');
+  if (sqCheck) sqCheck.checked = isSquare;
+  toggleSim71Square(false);
   updateSim71();
 }
 

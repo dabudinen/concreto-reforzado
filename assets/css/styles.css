@@ -10,27 +10,35 @@
      UNSLOP ENGINEERING DESIGN TOKENS (TEMA CLARO TÉCNICO POR DEFECTO)
      ======================================================================== */
   --bg-body: #F8FAFC;
+  --bg-base: #F8FAFC;
   --bg-surface: #FFFFFF;
+  --bg-card: #FFFFFF;
   --bg-subtle: #F1F5F9;
   --bg-accent-soft: #EFF6FF;
   --bg-header: #FFFFFF;
   --bg-header-secondary: #F8FAFC;
+  --bg-table-head: #0F172A;
 
   --text-main: #0F172A;
+  --text-body: #1E293B;
   --text-secondary: #334155;
   --text-muted: #64748B;
   --text-on-dark: #F8FAFC;
   --text-header: #0F172A;
 
   --border-color: #E2E8F0;
+  --border-subtle: #E2E8F0;
   --border-strong: #CBD5E1;
 
   /* Paleta Técnica de Ingeniería Estructural */
   --primary: #1D4ED8;
   --brand-primary: #1D4ED8;
   --primary-dark: #1E40AF;
+  --primary-hover: #1E40AF;
+  --accent: #0284C7;
   --primary-light: #EFF6FF;
   --primary-border: #BFDBFE;
+  --transition: 0.2s ease;
 
   --cyan: #0284C7;
   --cyan-light: #F0F9FF;
@@ -75,22 +83,29 @@
   /* Modo Plano / Turno Nocturno de Ingeniería */
   --brand-primary: #3B82F6;
   --bg-body: #0B1120;
+  --bg-base: #0B1120;
   --bg-surface: #131C31;
+  --bg-card: #131C31;
   --bg-subtle: #1E293B;
   --bg-accent-soft: #172554;
   --bg-header: #0F172A;
   --bg-header-secondary: #1E293B;
+  --bg-table-head: #1E293B;
 
   --text-main: #F1F5F9;
+  --text-body: #E2E8F0;
   --text-secondary: #CBD5E1;
   --text-muted: #94A3B8;
   --text-header: #F1F5F9;
 
   --border-color: #1E293B;
+  --border-subtle: #334155;
   --border-strong: #334155;
 
   --primary: #3B82F6;
   --primary-dark: #60A5FA;
+  --primary-hover: #2563EB;
+  --accent: #38BDF8;
   --primary-light: rgba(37, 99, 235, 0.18);
   --primary-border: #1D4ED8;
 
@@ -1527,108 +1542,7 @@ body.sidebar-collapsed:not(.presentation-mode) .btn-sidebar-float {
   color: var(--text-secondary);
 }
 
-/* Old book-card disabled */
-.book-card-old {
-
-  background: var(--bg-surface);
-
-  border: 1px solid var(--border-color);
-
-  border-radius: var(--radius-md);
-
-  overflow: hidden;
-
-  display: flex;
-
-  flex-direction: column;
-
-  box-shadow: var(--shadow-sm);
-
-  transition: all 0.22s ease;
-
-}
-
-.book-card:hover {
-
-  transform: translateY(-4px);
-
-  box-shadow: var(--shadow-md);
-
-  border-color: var(--primary);
-
-}
-
-.book-cover-wrap {
-
-  background: linear-gradient(180deg, #0F172A, #1E293B);
-
-  padding: 1rem;
-
-  display: flex;
-
-  align-items: center;
-
-  justify-content: center;
-
-  height: 210px;
-
-}
-
-.book-cover-wrap img {
-
-  max-height: 185px;
-
-  width: auto;
-
-  border-radius: 4px;
-
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-
-}
-
-.book-meta {
-
-  padding: 1rem;
-
-  display: flex;
-
-  flex-direction: column;
-
-  gap: 0.25rem;
-
-}
-
-.book-category {
-
-  font-size: 0.7rem;
-
-  font-weight: 800;
-
-  text-transform: uppercase;
-
-  letter-spacing: 0.08em;
-
-  color: var(--primary);
-
-}
-
-.book-title {
-
-  font-size: 0.95rem;
-
-  font-weight: 700;
-
-  color: var(--text-main);
-
-}
-
-.book-author {
-
-  font-size: 0.82rem;
-
-  color: var(--text-muted);
-
-}
+/* Legacy book-card block removed (unified in lines 1467-1528) */
 
 /* ==========================================================================
 
@@ -1979,7 +1893,7 @@ input[type="range"] {
 
 .tech-table th {
 
-  background: var(--bg-header);
+  background: var(--bg-table-head);
 
   color: #FFFFFF;
 
@@ -2237,6 +2151,7 @@ body.presentation-mode .main-content {
 }
 
 body.presentation-mode .main-content > *,
+body.presentation-mode .content-area > *,
 body.presentation-mode .lesson-section,
 body.presentation-mode .content-section,
 body.presentation-mode section.simulator-box,
@@ -5631,7 +5546,7 @@ html[data-theme="dark"] .variables-modal-footer {
   margin-bottom: 1.5rem;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
   position: sticky;
-  top: 12px;
+  top: calc(var(--topbar-height) + 8px);
   z-index: 40;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -6347,6 +6262,19 @@ html[data-theme="dark"] .sim-tacho-needle {
   background: rgba(239, 246, 255, 0.75);
 }
 
+html[data-theme="dark"] .rebar-table tr:nth-child(even) td {
+  background: rgba(30, 41, 59, 0.55);
+}
+
+html[data-theme="dark"] .rebar-table tr:hover td {
+  background: rgba(37, 99, 235, 0.22);
+}
+
+html[data-theme="dark"] .rebar-table td.col-area {
+  color: #60A5FA;
+  background: rgba(30, 58, 138, 0.35);
+}
+
 .rebar-table td.col-barra {
   font-weight: 700;
   color: var(--text-main);
@@ -6658,8 +6586,25 @@ html[data-theme="dark"] .sim-num-input-amber:focus {
 }
 
 html[data-theme="dark"] .pm-point-card {
+  background: #131C31;
   border-color: #334155;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+html[data-theme="dark"] .pm-point-card-header {
+  background: #1E293B;
+  border-bottom-color: #334155;
+  color: #F1F5F9;
+}
+
+html[data-theme="dark"] .pm-point-card-footer {
+  background: #1E293B;
+  border-top-color: #334155;
+  color: #CBD5E1;
+}
+
+html[data-theme="dark"] .pm-point-card-footer strong {
+  color: #F8FAFC;
 }
 
 @media (max-width: 1080px) {
@@ -6671,5 +6616,478 @@ html[data-theme="dark"] .pm-point-card {
 @media (max-width: 560px) {
   .pm-points-atlas-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   FASE 1: UNIFICACIÓN DE COMPONENTES, CAPAS COGNITIVAS, ALGORITMOS Y PRINT
+   ========================================================================== */
+
+/* 1. Unificación visual de .content-section con .lesson-section */
+.content-section:not(.hero-banner) {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 2.15rem 2.25rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+}
+
+/* 2. Alias para clases huérfanas de Módulos 07, 08 y 09 */
+.cards-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.35rem;
+  margin: 1rem 0;
+}
+
+.cards-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 1rem 0;
+}
+
+.cards-grid-2 > *,
+.cards-grid-3 > * {
+  min-width: 0;
+}
+
+.math-card.normative-amber {
+  background: var(--amber-light);
+  border-color: rgba(217, 119, 6, 0.35);
+  border-left-color: var(--amber);
+}
+
+html:not([data-theme="dark"]) .math-card.normative-amber {
+  background: #FFFBEB !important;
+  border-color: #FCD34D !important;
+  border-left: 4px solid #D97706 !important;
+}
+
+html[data-theme="dark"] .math-card.normative-amber {
+  background: rgba(217, 119, 6, 0.14) !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+  border-left: 4px solid #F59E0B !important;
+}
+
+.chapter-divider {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.chapter-divider:has(.chapter-num) {
+  flex-direction: row;
+  align-items: center;
+  gap: 1rem;
+}
+
+.chapter-num {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 800;
+  background: var(--primary);
+  color: #FFFFFF;
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.chapter-title-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.chapter-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+}
+
+.chapter-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 0;
+  line-height: 1.25;
+}
+
+.sim-box {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin: 1.5rem 0;
+  box-shadow: var(--shadow-md);
+}
+
+.sim-box-header {
+  background: linear-gradient(135deg, #0F172A, #1E3A8A);
+  color: #FFFFFF;
+  padding: 1.1rem 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.sim-box-title {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+.sim-box-subtitle {
+  font-size: 0.82rem;
+  color: #CBD5E1;
+  margin: 0.2rem 0 0 0;
+}
+
+.norm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--amber-light);
+  color: var(--amber-warn);
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.18rem 0.55rem;
+  border-radius: var(--radius-xs);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  border: 1px solid var(--border-strong);
+}
+
+.control-value {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--bg-surface);
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+}
+
+/* 3. Componentes Pedagógicos Canónicos: Capas Cognitivas y Algoritmo Paso a Paso */
+.hero-quick-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.hero-quick-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  border: 1px solid var(--border-strong);
+  transition: all 0.18s ease;
+  text-decoration: none;
+}
+
+.hero-quick-pill:hover {
+  background: var(--primary);
+  color: #FFFFFF;
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.hero-quick-pill.pill-algo {
+  background: var(--emerald-light);
+  color: var(--emerald-dark);
+  border-color: rgba(5, 150, 105, 0.35);
+}
+
+.hero-quick-pill.pill-algo:hover {
+  background: var(--emerald);
+  color: #FFFFFF;
+  border-color: var(--emerald);
+}
+
+html[data-theme="dark"] .hero-quick-pill.pill-algo {
+  color: #34D399;
+}
+
+.algorithm-master-section {
+  border-left: 5px solid var(--emerald) !important;
+}
+
+.algorithm-box {
+  background: var(--bg-surface);
+  border: 1.5px solid rgba(5, 150, 105, 0.35);
+  border-top: 4px solid var(--emerald);
+  border-radius: var(--radius-md);
+  padding: 1.35rem 1.5rem;
+  margin: 1.25rem 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.algorithm-box.route-review {
+  border-color: rgba(2, 132, 199, 0.35);
+  border-top-color: var(--cyan);
+}
+
+.algorithm-box.route-seismic {
+  border-color: rgba(217, 119, 6, 0.38);
+  border-top-color: var(--amber);
+}
+
+.algorithm-box-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.algorithm-box-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.algorithm-step-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.algorithm-step-item {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 0.85rem;
+  align-items: start;
+  padding: 0.75rem 0.9rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+.algorithm-step-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--emerald);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.algorithm-box.route-review .algorithm-step-num {
+  background: var(--cyan);
+}
+
+.algorithm-box.route-seismic .algorithm-step-num {
+  background: var(--amber);
+}
+
+.algorithm-step-body {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.algorithm-step-body strong {
+  color: var(--text-main);
+}
+
+/* Buscador de módulos en index.html */
+.module-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  max-width: 480px;
+  margin-top: 1rem;
+  padding: 0.5rem 0.9rem;
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.module-search-bar:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+  background: var(--bg-surface);
+}
+
+.module-search-bar input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 0.9rem;
+  color: var(--text-main);
+  font-family: inherit;
+}
+
+.module-search-bar input::placeholder {
+  color: var(--text-muted);
+}
+
+/* Responsive para las nuevas grillas */
+@media (max-width: 1120px) {
+  .cards-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .content-section:not(.hero-banner) {
+    padding: 1.25rem 1rem;
+  }
+  .cards-grid-2,
+  .cards-grid-3 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ==========================================================================
+   HOJA DE ESTILOS DE IMPRESIÓN Y EXPORTACIÓN A PDF (@media print)
+   ========================================================================== */
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html, body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    font-size: 11pt !important;
+    line-height: 1.45 !important;
+    overflow: visible !important;
+  }
+
+  .topbar,
+  .sidebar,
+  .sidebar-backdrop,
+  .btn-sidebar-float,
+  .btn-sidebar-toggle,
+  .reading-progress,
+  .presentation-HUD,
+  .laser-dot,
+  .quick-jump-container,
+  .example-toolbar-actions,
+  .macro-toggle-btn,
+  .solution-master-btn,
+  .svg-zoom-lens-btn,
+  .btn-diagram-zoom,
+  .diagram-toolbar-strip,
+  .module-nav-footer,
+  .variables-modal-overlay,
+  .diagram-modal-overlay,
+  .lightbox-overlay,
+  .sim-controls,
+  .module-search-bar {
+    display: none !important;
+  }
+
+  .workspace-layout,
+  .main-layout {
+    display: block !important;
+    grid-template-columns: 1fr !important;
+    min-height: auto !important;
+  }
+
+  .main-content,
+  .content-area,
+  .hub-container {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .hero-banner,
+  .lesson-section,
+  .content-section:not(.hero-banner),
+  .example-macro-card,
+  .simulator-box,
+  .sim-box {
+    background: #FFFFFF !important;
+    border: 1px solid #CBD5E1 !important;
+    box-shadow: none !important;
+    padding: 1rem !important;
+    margin-bottom: 1rem !important;
+  }
+
+  /* Expandir automáticamente ejemplos y pasos al exportar PDF */
+  .example-macro-body,
+  .solution-body,
+  .calc-step-body,
+  .step-content {
+    display: block !important;
+    max-height: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  .reveal-on-scroll {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .sim-body,
+  .sim-grid {
+    display: block !important;
+    padding: 0.5rem !important;
+  }
+
+  .math-card,
+  .tech-card,
+  .calc-step-card,
+  .diagram-figure,
+  .algorithm-box,
+  .callout,
+  tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .table-responsive {
+    overflow: visible !important;
   }
 }

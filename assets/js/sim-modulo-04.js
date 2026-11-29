@@ -1475,7 +1475,12 @@ function updateSim42() {
   const sStrengthSeismicCm = phiVsSeismic > 0.01
     ? (phi * AvHoopMm2 * fy * dMm) / (phiVsSeismic * 1000.0) / 10.0
     : 999.0;
+  const VsMaxSeismic = (0.66 * Math.sqrt(fc) * bwMm * dMm) / 1000.0;
+  const VsReqSeismic = phiVsSeismic / phi;
+  const isVsMaxExceeded = VsReqSeismic > VsMaxSeismic;
   const sFinalPlasticCm = Math.max(5.0, Math.floor(Math.min(sConfMaxCm, sStrengthSeismicCm) * 2.0) / 2.0);
+  const phiVsAt5Cm = (phi * AvHoopMm2 * fy * dMm) / (sFinalPlasticCm * 10.0 * 1000.0);
+  const isCapacityInsufficient = (phiVcDesign + phiVsAt5Cm) < VeMax - 0.5;
   const lenPlasticZoneM = (2.0 * h) / 100.0;
 
   // Poblar resultados en el DOM
@@ -1491,7 +1496,10 @@ function updateSim42() {
   document.getElementById('res42-sadopt').textContent  = `Zona 2h = ${lenPlasticZoneM.toFixed(2)} m: Estribos cerrados No. 3 (2R) @ ${sFinalPlasticCm.toFixed(1)} cm (1er estribo a 5 cm)`;
 
   const status42 = document.getElementById('res42-status');
-  if (mustTakeVcZero) {
+  if (isVsMaxExceeded || isCapacityInsufficient) {
+    status42.className = 'status-badge status-danger';
+    status42.innerHTML = `❌ EXCEDE CAPACIDAD A CORTANTE (${isVsMaxExceeded ? 'Vs > 0.66√f\'c·bw·d (C.11.4.7.9)' : 'Estribos #3 (2R) @ 5 cm insuficientes para Ve'}): Aumente sección bw×h o use estribos #4 / 4 ramas.`;
+  } else if (mustTakeVcZero) {
     status42.className = 'status-badge status-warn';
     status42.innerHTML = `⚡ PÓRTICO DES CON Vc = 0 (NSR-10 C.21.5.4.2): Como el cortante sísmico Vsway (${Vsway.toFixed(1)} kN) ≥ 50% de Ve (${VeMax.toFixed(1)} kN) y la fuerza axial es baja, los estribos deben resistir el 100% de Ve en la longitud 2h = ${lenPlasticZoneM.toFixed(2)} m.`;
   } else {

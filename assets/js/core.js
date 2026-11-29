@@ -28,7 +28,77 @@
     initTableResponsiveness();
     initScrollReveal();
     initModuleFilter();
+    initExampleTwoLevelUX();
+    initGlobalResizeRedraw();
   });
+
+  function initGlobalResizeRedraw() {
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (typeof window.redrawAllSimulators === 'function') {
+          window.redrawAllSimulators();
+        }
+      }, 160);
+    });
+  }
+
+  window.setupHiDPICanvas = function (canvas, logicalW, logicalH) {
+    if (!canvas) return null;
+    if (!canvas.dataset.logicalW) {
+      canvas.dataset.logicalW = String(logicalW || canvas.width || 900);
+    }
+    if (!canvas.dataset.logicalH) {
+      canvas.dataset.logicalH = String(logicalH || canvas.height || 420);
+    }
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = logicalW || parseInt(canvas.dataset.logicalW, 10) || 900;
+    const targetH = logicalH || parseInt(canvas.dataset.logicalH, 10) || 420;
+    if (canvas.width !== Math.round(targetW * dpr) || canvas.height !== Math.round(targetH * dpr)) {
+      canvas.width = Math.round(targetW * dpr);
+      canvas.height = Math.round(targetH * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, width: targetW, height: targetH, dpr };
+  };
+
+  function initExampleTwoLevelUX() {
+    // Nivel 2 simplificado: dentro de cada .example-macro-card, el .solution-body
+    // queda visible directamente al expandir la tarjeta y se oculta el botón redundante
+    // .solution-master-btn, añadiendo controles rápidos [Expandir / Colapsar pasos] si faltan.
+    document.querySelectorAll('.example-macro-card').forEach((macroCard) => {
+      const body = macroCard.querySelector('.example-macro-body');
+      if (!body || !body.id) return;
+      const solBox = body.querySelector('.example-solution-box');
+      if (solBox) {
+        const masterBtn = solBox.querySelector('.solution-master-btn');
+        const solBody = solBox.querySelector('.solution-body');
+        if (masterBtn) masterBtn.style.display = 'none';
+        if (solBody) {
+          solBody.style.display = 'block';
+          solBody.style.opacity = '1';
+          solBody.style.maxHeight = 'none';
+          const hasToolbar = solBody.querySelector('.example-toolbar, [onclick*="toggleAllExampleSteps"]');
+          const stepCards = solBody.querySelectorAll('.calc-step-card, .example-step');
+          if (!hasToolbar && stepCards.length > 0) {
+            const bar = document.createElement('div');
+            bar.className = 'example-toolbar';
+            bar.style.marginBottom = '0.9rem';
+            bar.innerHTML = `
+              <div class="example-toolbar-title">📋 Memoria de Cálculo Paso a Paso (${stepCards.length} pasos)</div>
+              <div class="example-toolbar-actions">
+                <button type="button" class="btn-control btn-sm" onclick="toggleAllExampleSteps('${body.id}', true)">📂 Expandir Todos los Pasos</button>
+                <button type="button" class="btn-control btn-sm" onclick="toggleAllExampleSteps('${body.id}', false)">📁 Colapsar Pasos</button>
+              </div>
+            `;
+            solBody.insertBefore(bar, solBody.firstChild);
+          }
+        }
+      }
+    });
+  }
 
   /* --------------------------------------------------------------------------
      1. TEMA CLARO / OSCURO
@@ -43,6 +113,7 @@
 
   window.toggleTheme = function () {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const nextTheme = isDark ? 'light' : 'dark';
     if (isDark) {
       document.documentElement.removeAttribute('data-theme');
       localStorage.setItem('concrete_theme', 'light');
@@ -51,6 +122,7 @@
       localStorage.setItem('concrete_theme', 'dark');
     }
     updateThemeButton();
+    window.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme: nextTheme } }));
     if (typeof window.redrawAllSimulators === 'function') {
       window.redrawAllSimulators();
     }
@@ -89,9 +161,10 @@
       document.body.appendChild(backdrop);
     }
 
-    // 2. Asegurar existencia de botón hamburguesa en la barra superior (.topbar-brand)
+    // 2. Asegurar existencia y listener del botón hamburguesa en la barra superior (.topbar-brand)
     const brand = document.querySelector('.topbar-brand');
-    if (brand && !document.getElementById('btn-sidebar-toggle')) {
+    let existingToggleBtn = document.getElementById('btn-sidebar-toggle');
+    if (brand && !existingToggleBtn) {
       const toggleBtn = document.createElement('button');
       toggleBtn.id = 'btn-sidebar-toggle';
       toggleBtn.className = 'btn-sidebar-toggle';
@@ -109,6 +182,11 @@
         window.toggleSidebar();
       });
       brand.insertBefore(toggleBtn, brand.firstChild);
+    } else if (existingToggleBtn && !existingToggleBtn.getAttribute('onclick')) {
+      existingToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        window.toggleSidebar();
+      });
     }
 
     // 3. Asegurar existencia del botón flotante para escritorio cuando está colapsado
@@ -144,7 +222,7 @@
     }
 
     // 5. Enlaces del TOC cierran automáticamente el drawer en pantallas táctiles / móviles
-    sidebar.querySelectorAll('.toc-link').forEach((link) => {
+    sidebar.querySelectorAll('.toc-link, .sidebar-menu a').forEach((link) => {
       link.addEventListener('click', () => {
         if (window.innerWidth <= 1120) {
           document.body.classList.remove('sidebar-mobile-open');
@@ -213,8 +291,8 @@
     if (btn) {
       btn.classList.toggle('active-mode', isPresentationMode);
       btn.innerHTML = isPresentationMode
-        ? '<span>📖</span> Salir a Modo Estudio (P)'
-        : '<span>🖥️</span> Modo Clase Magistral (P)';
+        ? '<span>📖</span> <span class="btn-label">Salir Estudio (P)</span>'
+        : '<span>🖥️</span> <span class="btn-label">Modo Clase (P)</span>';
     }
 
     if (isPresentationMode) {
@@ -412,46 +490,10 @@
         e.preventDefault();
         window.prevSlide();
       } else if (e.key === 'Escape') {
-        const dm = document.getElementById('modal-diagrama-transferencia');
-        if (dm && dm.classList.contains('open')) {
+        const openDiag = document.querySelector('.diagram-modal-overlay.open');
+        if (openDiag) {
           e.preventDefault();
-          window.closeLoadPathModal();
-          return;
-        }
-        const df = document.getElementById('modal-diagrama-flexion');
-        if (df && df.classList.contains('open')) {
-          e.preventDefault();
-          window.closeFlexureModal();
-          return;
-        }
-        const ds = document.getElementById('modal-diagrama-cortante');
-        if (ds && ds.classList.contains('open')) {
-          e.preventDefault();
-          window.closeShearModal();
-          return;
-        }
-        const dc = document.getElementById('modal-diagrama-columnas');
-        if (dc && dc.classList.contains('open')) {
-          e.preventDefault();
-          window.closeColumnsModal();
-          return;
-        }
-        const dl = document.getElementById('modal-diagrama-losas');
-        if (dl && dl.classList.contains('open')) {
-          e.preventDefault();
-          window.closeSlabsModal();
-          return;
-        }
-        const dfo = document.getElementById('modal-diagrama-cimentaciones');
-        if (dfo && dfo.classList.contains('open')) {
-          e.preventDefault();
-          window.closeFoundationsModal();
-          return;
-        }
-        const dde = document.getElementById('modal-diagrama-despiece');
-        if (dde && dde.classList.contains('open')) {
-          e.preventDefault();
-          window.closeDetailingModal();
+          window.closeDiagramModal(openDiag.id);
           return;
         }
         const vm = document.getElementById('modal-variables');
@@ -493,8 +535,24 @@
 
         if (isPresentationMode) {
           e.preventDefault();
-          const idx = slides.findIndex((s) => s.id === targetId);
-          if (idx !== -1) showSlide(idx);
+          let targetEl = document.getElementById(targetId);
+          let idx = slides.findIndex((s) => s.id === targetId);
+          if (idx === -1 && targetEl) {
+            idx = slides.findIndex((s) => s.contains(targetEl));
+          }
+          if (idx === -1 && targetEl && targetEl.classList.contains('chapter-divider')) {
+            let nextEl = targetEl.nextElementSibling;
+            while (nextEl && idx === -1) {
+              idx = slides.indexOf(nextEl);
+              nextEl = nextEl.nextElementSibling;
+            }
+          }
+          if (idx !== -1) {
+            showSlide(idx);
+            if (targetEl && targetEl.classList.contains('example-macro-body') && typeof window.toggleExampleMacro === 'function') {
+              window.toggleExampleMacro(targetId, true);
+            }
+          }
           return;
         }
 
@@ -644,6 +702,29 @@
       if (svgStage && svgEl) {
         svgStage.innerHTML = '';
         const clone = svgEl.cloneNode(true);
+        // Importar <defs> referenciados vía url(#...) desde el documento si no existen en el clon
+        const refs = new Set();
+        const htmlStr = clone.innerHTML;
+        let m;
+        const urlRe = /url\(#([^)]+)\)/g;
+        while ((m = urlRe.exec(htmlStr)) !== null) {
+          refs.add(m[1]);
+        }
+        if (refs.size > 0) {
+          let cloneDefs = clone.querySelector('defs');
+          refs.forEach((refId) => {
+            if (!clone.querySelector(`[id="${CSS.escape(refId)}"]`)) {
+              const orig = document.getElementById(refId);
+              if (orig) {
+                if (!cloneDefs) {
+                  cloneDefs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+                  clone.insertBefore(cloneDefs, clone.firstChild);
+                }
+                cloneDefs.appendChild(orig.cloneNode(true));
+              }
+            }
+          });
+        }
         clone.removeAttribute('style');
         clone.style.width = '100%';
         clone.style.height = 'auto';
@@ -1075,10 +1156,12 @@
   };
 
   /* --------------------------------------------------------------------------
-     13. MODAL DE PANTALLA COMPLETA: DIAGRAMA DE RUTA DE TRANSFERENCIA DE CARGAS
+     13. CONTROLADOR UNIVERSAL DE MODALES DE PIZARRA DOCENTE (MÓDULOS 01–09)
      -------------------------------------------------------------------------- */
-  window.openLoadPathModal = function () {
-    const modal = document.getElementById('modal-diagrama-transferencia');
+  window.toggleAllSteps = window.toggleAllExampleSteps;
+
+  window.openDiagramModal = function (modalId) {
+    const modal = document.getElementById(modalId);
     if (!modal) return;
     modal.style.display = 'flex';
     void modal.offsetWidth;
@@ -1098,8 +1181,10 @@
     }
   };
 
-  window.closeLoadPathModal = function () {
-    const modal = document.getElementById('modal-diagrama-transferencia');
+  window.closeDiagramModal = function (modalId) {
+    const modal = modalId
+      ? document.getElementById(modalId)
+      : document.querySelector('.diagram-modal-overlay.open');
     if (!modal) return;
     modal.classList.remove('open');
     document.body.style.overflow = '';
@@ -1112,238 +1197,29 @@
 
   window.handleDiagramModalClick = function (e) {
     if (e.target.classList.contains('diagram-modal-overlay') || e.target.classList.contains('diagram-modal-backdrop')) {
-      const dm = document.getElementById('modal-diagrama-transferencia');
-      if (dm && dm.classList.contains('open')) window.closeLoadPathModal();
-      const df = document.getElementById('modal-diagrama-flexion');
-      if (df && df.classList.contains('open')) window.closeFlexureModal();
-      const ds = document.getElementById('modal-diagrama-cortante');
-      if (ds && ds.classList.contains('open')) window.closeShearModal();
-      const dc = document.getElementById('modal-diagrama-columnas');
-      if (dc && dc.classList.contains('open')) window.closeColumnsModal();
-      const dl = document.getElementById('modal-diagrama-losas');
-      if (dl && dl.classList.contains('open')) window.closeSlabsModal();
-      const dfo = document.getElementById('modal-diagrama-cimentaciones');
-      if (dfo && dfo.classList.contains('open')) window.closeFoundationsModal();
-      const dde = document.getElementById('modal-diagrama-despiece');
-      if (dde && dde.classList.contains('open')) window.closeDetailingModal();
-    }
-  };
-
-  /* --------------------------------------------------------------------------
-     MODAL DE PIZARRA DOCENTE: ESQUEMA SECCIONAL A FLEXIÓN (MÓDULO 03)
-     -------------------------------------------------------------------------- */
-  window.openFlexureModal = function () {
-    const modal = document.getElementById('modal-diagrama-flexion');
-    if (!modal) return;
-    modal.style.display = 'flex';
-    void modal.offsetWidth;
-    modal.classList.add('open');
-    document.body.style.overflow = 'hidden';
-
-    if (typeof window.renderMathInElement === 'function') {
-      window.renderMathInElement(modal, {
-        delimiters: [
-          { left: '$$', right: '$$', display: true },
-          { left: '\\[', right: '\\]', display: true },
-          { left: '$', right: '$', display: false },
-          { left: '\\(', right: '\\)', display: false }
-        ],
-        throwOnError: false
+      document.querySelectorAll('.diagram-modal-overlay.open').forEach((m) => {
+        window.closeDiagramModal(m.id);
       });
     }
   };
 
-  window.closeFlexureModal = function () {
-    const modal = document.getElementById('modal-diagrama-flexion');
-    if (!modal) return;
-    modal.classList.remove('open');
-    document.body.style.overflow = '';
-    setTimeout(() => {
-      if (!modal.classList.contains('open')) {
-        modal.style.display = 'none';
-      }
-    }, 220);
-  };
-
-  /* --------------------------------------------------------------------------
-     MODAL DE PIZARRA DOCENTE: CERCHA DE RITTER-MÖRSCH Y CORTANTE (MÓDULO 04)
-     -------------------------------------------------------------------------- */
-  window.openShearModal = function () {
-    const modal = document.getElementById('modal-diagrama-cortante');
-    if (!modal) return;
-    modal.style.display = 'flex';
-    void modal.offsetWidth;
-    modal.classList.add('open');
-    document.body.style.overflow = 'hidden';
-
-    if (typeof window.renderMathInElement === 'function') {
-      window.renderMathInElement(modal, {
-        delimiters: [
-          { left: '$$', right: '$$', display: true },
-          { left: '\\[', right: '\\]', display: true },
-          { left: '$', right: '$', display: false },
-          { left: '\\(', right: '\\)', display: false }
-        ],
-        throwOnError: false
-      });
-    }
-  };
-
-  window.closeShearModal = function () {
-    const modal = document.getElementById('modal-diagrama-cortante');
-    if (!modal) return;
-    modal.classList.remove('open');
-    document.body.style.overflow = '';
-    setTimeout(() => {
-      if (!modal.classList.contains('open')) {
-        modal.style.display = 'none';
-      }
-    }, 220);
-  };
-
-  /* --------------------------------------------------------------------------
-     MODAL DE PIZARRA DOCENTE: FLEXOCOMPRESIÓN Y ESBELTEZ EN COLUMNAS (MÓDULO 05)
-     -------------------------------------------------------------------------- */
-  window.openColumnsModal = function () {
-    const modal = document.getElementById('modal-diagrama-columnas');
-    if (!modal) return;
-    modal.style.display = 'flex';
-    void modal.offsetWidth;
-    modal.classList.add('open');
-    document.body.style.overflow = 'hidden';
-
-    if (typeof window.renderMathInElement === 'function') {
-      window.renderMathInElement(modal, {
-        delimiters: [
-          { left: '$$', right: '$$', display: true },
-          { left: '\\[', right: '\\]', display: true },
-          { left: '$', right: '$', display: false },
-          { left: '\\(', right: '\\)', display: false }
-        ],
-        throwOnError: false
-      });
-    }
-  };
-
-  window.closeColumnsModal = function () {
-    const modal = document.getElementById('modal-diagrama-columnas');
-    if (!modal) return;
-    modal.classList.remove('open');
-    document.body.style.overflow = '';
-    setTimeout(() => {
-      if (!modal.classList.contains('open')) {
-        modal.style.display = 'none';
-      }
-    }, 220);
-  };
-
-  /* --------------------------------------------------------------------------
-     MODAL DE PIZARRA DOCENTE: LOSAS EN 1D, 2D Y PUNZONAMIENTO (MÓDULO 06)
-     -------------------------------------------------------------------------- */
-  window.openSlabsModal = function () {
-    const modal = document.getElementById('modal-diagrama-losas');
-    if (!modal) return;
-    modal.style.display = 'flex';
-    void modal.offsetWidth;
-    modal.classList.add('open');
-    document.body.style.overflow = 'hidden';
-
-    if (typeof window.renderMathInElement === 'function') {
-      window.renderMathInElement(modal, {
-        delimiters: [
-          { left: '$$', right: '$$', display: true },
-          { left: '\\[', right: '\\]', display: true },
-          { left: '$', right: '$', display: false },
-          { left: '\\(', right: '\\)', display: false }
-        ],
-        throwOnError: false
-      });
-    }
-  };
-
-  window.closeSlabsModal = function () {
-    const modal = document.getElementById('modal-diagrama-losas');
-    if (!modal) return;
-    modal.classList.remove('open');
-    document.body.style.overflow = '';
-    setTimeout(() => {
-      if (!modal.classList.contains('open')) {
-        modal.style.display = 'none';
-      }
-    }, 220);
-  };
-
-  /* --------------------------------------------------------------------------
-     MODAL DE PIZARRA DOCENTE: CIMENTACIONES SUPERFICIALES (MÓDULO 07)
-     -------------------------------------------------------------------------- */
-  window.openFoundationsModal = function () {
-    const modal = document.getElementById('modal-diagrama-cimentaciones');
-    if (!modal) return;
-    modal.style.display = 'flex';
-    void modal.offsetWidth;
-    modal.classList.add('open');
-    document.body.style.overflow = 'hidden';
-
-    if (typeof window.renderMathInElement === 'function') {
-      window.renderMathInElement(modal, {
-        delimiters: [
-          { left: '$$', right: '$$', display: true },
-          { left: '\\[', right: '\\]', display: true },
-          { left: '$', right: '$', display: false },
-          { left: '\\(', right: '\\)', display: false }
-        ],
-        throwOnError: false
-      });
-    }
-  };
-
-  window.closeFoundationsModal = function () {
-    const modal = document.getElementById('modal-diagrama-cimentaciones');
-    if (!modal) return;
-    modal.classList.remove('open');
-    document.body.style.overflow = '';
-    setTimeout(() => {
-      if (!modal.classList.contains('open')) {
-        modal.style.display = 'none';
-      }
-    }, 220);
-  };
-
-  /* --------------------------------------------------------------------------
-     MODAL DE PIZARRA DOCENTE: ADHERENCIA, GANCHOS Y DESPIECE (MÓDULO 08)
-     -------------------------------------------------------------------------- */
-  window.openDetailingModal = function () {
-    const modal = document.getElementById('modal-diagrama-despiece');
-    if (!modal) return;
-    modal.style.display = 'flex';
-    void modal.offsetWidth;
-    modal.classList.add('open');
-    document.body.style.overflow = 'hidden';
-
-    if (typeof window.renderMathInElement === 'function') {
-      window.renderMathInElement(modal, {
-        delimiters: [
-          { left: '$$', right: '$$', display: true },
-          { left: '\\[', right: '\\]', display: true },
-          { left: '$', right: '$', display: false },
-          { left: '\\(', right: '\\)', display: false }
-        ],
-        throwOnError: false
-      });
-    }
-  };
-
-  window.closeDetailingModal = function () {
-    const modal = document.getElementById('modal-diagrama-despiece');
-    if (!modal) return;
-    modal.classList.remove('open');
-    document.body.style.overflow = '';
-    setTimeout(() => {
-      if (!modal.classList.contains('open')) {
-        modal.style.display = 'none';
-      }
-    }, 220);
-  };
+  // Alias retrocompatibles para llamadas existentes en HTML
+  window.openLoadPathModal = () => window.openDiagramModal('modal-diagrama-transferencia');
+  window.closeLoadPathModal = () => window.closeDiagramModal('modal-diagrama-transferencia');
+  window.openFlexureModal = () => window.openDiagramModal('modal-diagrama-flexion');
+  window.closeFlexureModal = () => window.closeDiagramModal('modal-diagrama-flexion');
+  window.openShearModal = () => window.openDiagramModal('modal-diagrama-cortante');
+  window.closeShearModal = () => window.closeDiagramModal('modal-diagrama-cortante');
+  window.openColumnsModal = () => window.openDiagramModal('modal-diagrama-columnas');
+  window.closeColumnsModal = () => window.closeDiagramModal('modal-diagrama-columnas');
+  window.openSlabsModal = () => window.openDiagramModal('modal-diagrama-losas');
+  window.closeSlabsModal = () => window.closeDiagramModal('modal-diagrama-losas');
+  window.openFoundationsModal = () => window.openDiagramModal('modal-diagrama-cimentaciones');
+  window.closeFoundationsModal = () => window.closeDiagramModal('modal-diagrama-cimentaciones');
+  window.openDetailingModal = () => window.openDiagramModal('modal-diagrama-despiece');
+  window.closeDetailingModal = () => window.closeDiagramModal('modal-diagrama-despiece');
+  window.openSeismicModal = () => window.openDiagramModal('modal-diagrama-sismico');
+  window.closeSeismicModal = () => window.closeDiagramModal('modal-diagrama-sismico');
 
 
   /* --------------------------------------------------------------------------

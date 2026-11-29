@@ -141,14 +141,14 @@ function updateSim81() {
   // n = número de barras a desarrollar (asumimos 3 barras en la capa)
   let Ktr = 0;
   if (stirrupOpt === 'standard') {
-    // Estribos #3 @ 200 mm, 2 ramales -> Atr = 2 * 71 = 142 mm²
-    Ktr = (40 * 142) / (200 * 3); // ~ 9.47 mm
+    // Estribos #3 @ 150 mm, 2 ramales -> Atr = 2 * 71 = 142 mm²
+    Ktr = (40 * 142) / (150 * 3); // ~ 12.62 mm (coincide con Ej. 8.1)
   } else if (stirrupOpt === 'seismic') {
     // Estribos #3 @ 100 mm, 2 ramales -> Atr = 142 mm²
     Ktr = (40 * 142) / (100 * 3); // ~ 18.93 mm
   } else if (stirrupOpt === 'heavy') {
-    // Estribos #4 @ 100 mm, 2 ramales -> Atr = 2 * 129 = 258 mm²
-    Ktr = (40 * 258) / (100 * 3); // ~ 34.4 mm
+    // Estribos #4 @ 75 mm, 2 ramales -> Atr = 2 * 129 = 258 mm²
+    Ktr = (40 * 258) / (75 * 3); // ~ 45.87 mm
   }
 
   // Término de confinamiento (cb + Ktr) / db <= 2.5
@@ -209,8 +209,8 @@ function updateSim81() {
   const ldc_1 = 0.24 * (fy / sqrt_fc) * db;
   const ldc_2 = 0.043 * fy * db;
   let ldc = Math.max(ldc_1, ldc_2, 200); // Mínimo 200 mm
-  // Reducción por confinamiento helicoidal / estribos cerrados s <= 100 mm -> factor 0.75
-  if (stirrupOpt === 'seismic' || stirrupOpt === 'heavy') {
+  // Reducción 0.75 NSR-10 C.12.3.3(b): requiere estribos No. 4 o mayores @ <= 100 mm (opción heavy)
+  if (stirrupOpt === 'heavy') {
     ldc *= 0.75;
   }
   ldc = Math.max(ldc * excessRatio, 200);
@@ -407,9 +407,10 @@ function loadSim81Preset(key) {
 function drawSim81Canvas(data) {
   const canvas = document.getElementById('sim81-canvas');
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width;
-  const H = canvas.height;
+  const _hidpi = typeof window.setupHiDPICanvas === 'function' ? window.setupHiDPICanvas(canvas) : null;
+  const ctx = _hidpi ? _hidpi.ctx : canvas.getContext('2d');
+  const W = _hidpi ? _hidpi.width : canvas.width;
+  const H = _hidpi ? _hidpi.height : canvas.height;
   const pal = getThemePaletteMod08();
 
   drawGridMod08(ctx, W, H, pal);
@@ -795,7 +796,8 @@ function updateSim82() {
 
   // 6. Porcentaje de armadura positiva que llega al apoyo
   const pctCont = (nCont / nTotal) * 100;
-  const pctOk = pctCont >= 33.3; // Mínimo 1/3 para apoyos simples (C.12.11.1)
+  const minPctReq = (mu1 > 0 || mu2 > 0) ? 25.0 : 33.3; // C.12.11.2 (25% continuo) vs C.12.11.1 (33.3% simple)
+  const pctOk = pctCont >= minPctReq - 0.1;
 
   // Actualizar DOM
   const setTxt = (id, val) => {
@@ -810,7 +812,7 @@ function updateSim82() {
   setTxt('res82-ext-req', `${(ext_norm_m * 100).toFixed(1)} cm (max{d, 12·db})`);
   setTxt('res82-xp1-xp2', `xP1 = ${x_p1.toFixed(2)} m | xP2 = ${x_p2.toFixed(2)} m`);
   setTxt('res82-lbar', `${L_cut_bar.toFixed(2)} m (${Math.round(L_cut_bar * 100)} cm)`);
-  setTxt('res82-pct-cont', `${pctCont.toFixed(1)}% ${pctOk ? '✓ Cumple (≥ 33.3%)' : '✗ Insuficiente (< 33.3%)'}`);
+  setTxt('res82-pct-cont', `${pctCont.toFixed(1)}% ${pctOk ? `✓ Cumple (≥ ${minPctReq}%)` : `✗ Insuficiente (< ${minPctReq}%)`}`);
 
   // Estado global del despiece
   const statusEl = document.getElementById('res82-status');
@@ -890,9 +892,10 @@ function loadSim82Preset(key) {
 function drawSim82Canvas(data) {
   const canvas = document.getElementById('sim82-canvas');
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width;
-  const H = canvas.height;
+  const _hidpi = typeof window.setupHiDPICanvas === 'function' ? window.setupHiDPICanvas(canvas) : null;
+  const ctx = _hidpi ? _hidpi.ctx : canvas.getContext('2d');
+  const W = _hidpi ? _hidpi.width : canvas.width;
+  const H = _hidpi ? _hidpi.height : canvas.height;
   const pal = getThemePaletteMod08();
 
   drawGridMod08(ctx, W, H, pal);

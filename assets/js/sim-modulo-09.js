@@ -133,12 +133,13 @@ function updateSim91() {
   const a_pos = (As_bot * fy) / (0.85 * fc * bw);
   const Mn_pos = As_bot * fy * (d_beam - a_pos / 2) * 1e-6; // kN·m
 
-  // Momentos probables para diseño por capacidad (Mpr = 1.25 * Mn aprox o con 1.25*fy)
-  const a_pr_neg = (As_top * 1.25 * fy) / (0.85 * fc * bw);
-  const Mpr_neg = As_top * (1.25 * fy) * (d_beam - a_pr_neg / 2) * 1e-6; // kN·m
+  // Momentos de diseño por capacidad: DES usa 1.25*fy (C.21.5.4.1), DMO usa 1.00*fy (C.21.3.4.1)
+  const f_cap = (level === 'DES') ? (1.25 * fy) : (1.00 * fy);
+  const a_pr_neg = (As_top * f_cap) / (0.85 * fc * bw);
+  const Mpr_neg = As_top * f_cap * (d_beam - a_pr_neg / 2) * 1e-6; // kN·m
 
-  const a_pr_pos = (As_bot * 1.25 * fy) / (0.85 * fc * bw);
-  const Mpr_pos = As_bot * (1.25 * fy) * (d_beam - a_pr_pos / 2) * 1e-6; // kN·m
+  const a_pr_pos = (As_bot * f_cap) / (0.85 * fc * bw);
+  const Mpr_pos = As_bot * f_cap * (d_beam - a_pr_pos / 2) * 1e-6; // kN·m
 
   // Suma de momentos resistentes de vigas que convergen en el nudo: sum Mnb
   // En sismo hacia la derecha: nudo tiene viga izquierda con M_pos y viga derecha con M_neg
@@ -170,7 +171,8 @@ function updateSim91() {
   // Se desprecia Vc si el cortante sísmico es >= 50% del total y Pu < Ag*fc/20
   let Vc_beam = 0;
   const sway_ratio = V_sway / Math.max(Ve, 1);
-  const is_Vc_zero = (level === 'DES') && (sway_ratio >= 0.50) && (Pu_col * 1e3 < (Ag_col * fc) / 20);
+  // NSR-10 C.21.5.4.2(b): evalúa la compresión axial DE LA VIGA (Nu_viga ≈ 0 < Ag_viga*fc/20), NO Pu_col de la columna
+  const is_Vc_zero = (level === 'DES') && (sway_ratio >= 0.50);
   if (!is_Vc_zero) {
     // Vc tradicional = 0.17 * sqrt(fc) * bw * d
     Vc_beam = (0.17 * Math.sqrt(fc) * bw * d_beam) * 1e-3; // kN
@@ -254,9 +256,10 @@ function updateSim91() {
 function drawSim91Canvas(data) {
   const canvas = document.getElementById('sim91-canvas');
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width;
-  const H = canvas.height;
+  const _hidpi = typeof window.setupHiDPICanvas === 'function' ? window.setupHiDPICanvas(canvas) : null;
+  const ctx = _hidpi ? _hidpi.ctx : canvas.getContext('2d');
+  const W = _hidpi ? _hidpi.width : canvas.width;
+  const H = _hidpi ? _hidpi.height : canvas.height;
   const pal = getThemePaletteMod09();
 
   drawGridMod09(ctx, W, H, pal);
@@ -534,9 +537,10 @@ function updateSim92() {
 function drawSim92Canvas(data) {
   const canvas = document.getElementById('sim92-canvas');
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width;
-  const H = canvas.height;
+  const _hidpi = typeof window.setupHiDPICanvas === 'function' ? window.setupHiDPICanvas(canvas) : null;
+  const ctx = _hidpi ? _hidpi.ctx : canvas.getContext('2d');
+  const W = _hidpi ? _hidpi.width : canvas.width;
+  const H = _hidpi ? _hidpi.height : canvas.height;
   const pal = getThemePaletteMod09();
 
   drawGridMod09(ctx, W, H, pal);
@@ -698,6 +702,11 @@ function drawSim92Canvas(data) {
  * INICIALIZACIÓN GLOBAL DE EVENTOS Y OBSERVERS
  * ============================================================================
  */
+window.redrawAllSimulators = function () {
+  updateSim91();
+  updateSim92();
+};
+
 document.addEventListener('DOMContentLoaded', () => {
   // Listeners Simulador 9.1
   const sim91Ids = [

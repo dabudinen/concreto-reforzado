@@ -399,10 +399,11 @@ function updateSim51() {
 function drawSim51Canvas(state) {
   const canvas = document.getElementById('canvas-sim51');
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
+  const _hidpi = typeof window.setupHiDPICanvas === 'function' ? window.setupHiDPICanvas(canvas) : null;
+  const ctx = _hidpi ? _hidpi.ctx : canvas.getContext('2d');
+  const W = _hidpi ? _hidpi.width : canvas.width;
+  const H = _hidpi ? _hidpi.height : canvas.height;
   const pal = getThemePaletteMod05();
-  const W = canvas.width;
-  const H = canvas.height;
 
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = pal.bgCanvas;
@@ -877,10 +878,11 @@ function updateSim52() {
 function drawSim52Canvas(state) {
   const canvas = document.getElementById('canvas-sim52');
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
+  const _hidpi = typeof window.setupHiDPICanvas === 'function' ? window.setupHiDPICanvas(canvas) : null;
+  const ctx = _hidpi ? _hidpi.ctx : canvas.getContext('2d');
+  const W = _hidpi ? _hidpi.width : canvas.width;
+  const H = _hidpi ? _hidpi.height : canvas.height;
   const pal = getThemePaletteMod05();
-  const W = canvas.width;
-  const H = canvas.height;
 
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = pal.bgCanvas;

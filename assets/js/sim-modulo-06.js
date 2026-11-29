@@ -263,9 +263,10 @@ function updateSim61() {
   const AsPosDes = Mpos > 0 ? Math.max(fPos.As, AsMin) : 0;
   const AsGov = Math.max(AsNegDes, AsPosDes);
 
-  // 6. Cortante (sin estribos) a distancia d
+  // 6. Cortante (sin estribos) a distancia d (bono 1.10 solo si cumple geometría C.8.13)
+  const geomNervOkPre = !isNerv || (bwMm >= 100 && (hMm - tfMm) <= 5.0 * bwMm && sMm <= Math.min(2.5 * hMm, 1200));
   const Vud = Math.max(0, Vcoef - wu * (dMm / 1000));
-  const phiVc = (isNerv ? 1.10 : 1.0) * 0.75 * 0.17 * Math.sqrt(fc) * (isNerv ? bwMm : 1000.0) * dMm / 1000.0;
+  const phiVc = (isNerv && geomNervOkPre ? 1.10 : 1.0) * 0.75 * 0.17 * Math.sqrt(fc) * (isNerv ? bwMm : 1000.0) * dMm / 1000.0;
 
   // 7. Armado propuesto y capacidad provista
   let armado;
@@ -315,6 +316,9 @@ function updateSim61() {
   if (!fNeg.ok || !fPos.ok) {
     status.className = 'status-badge status-danger';
     status.innerHTML = '❌ SECCIÓN INSUFICIENTE: El momento excede la capacidad de la sección (Rn demasiado alto). Aumente el espesor h.';
+  } else if (dcrFlex > 1.001) {
+    status.className = 'status-badge status-danger';
+    status.innerHTML = `❌ ARMADO INSUFICIENTE (D/C flexión = ${dcrFlex.toFixed(2)} > 1.00): Con barra No.${barKey} el espaciamiento mínimo (7 cm) no alcanza As,req. Aumente el diámetro de barra o el espesor h.`;
   } else if (etMin < 0.005) {
     status.className = 'status-badge status-danger';
     status.innerHTML = `❌ SECCIÓN NO CONTROLADA POR TRACCIÓN: εt = ${etMin.toFixed(4)} < 0.005. Aumente h o, en nervios, el ancho bw.`;
@@ -341,9 +345,11 @@ function updateSim61() {
 function drawSim61Canvas(st) {
   const canvas = document.getElementById('canvas-sim61');
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
+  const _hidpi = typeof window.setupHiDPICanvas === 'function' ? window.setupHiDPICanvas(canvas) : null;
+  const ctx = _hidpi ? _hidpi.ctx : canvas.getContext('2d');
+  const W = _hidpi ? _hidpi.width : canvas.width;
+  const H = _hidpi ? _hidpi.height : canvas.height;
   const pal = getThemePaletteMod06();
-  const W = canvas.width, H = canvas.height;
   drawGridMod06(ctx, W, H, pal);
 
   // ---------------- Panel izquierdo: sección transversal ----------------
@@ -653,9 +659,11 @@ function updateSim62() {
 function drawSim62Canvas(st) {
   const canvas = document.getElementById('canvas-sim62');
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
+  const _hidpi = typeof window.setupHiDPICanvas === 'function' ? window.setupHiDPICanvas(canvas) : null;
+  const ctx = _hidpi ? _hidpi.ctx : canvas.getContext('2d');
+  const W = _hidpi ? _hidpi.width : canvas.width;
+  const H = _hidpi ? _hidpi.height : canvas.height;
   const pal = getThemePaletteMod06();
-  const W = canvas.width, H = canvas.height;
   drawGridMod06(ctx, W, H, pal);
 
   // ---------------- Planta del panel ----------------

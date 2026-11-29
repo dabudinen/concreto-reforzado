@@ -1178,24 +1178,7 @@
     render();
   }
 
-  /* ==========================================================================
-     MODO PIZARRA DOCENTE PARA EJEMPLOS NUMÉRICOS (OCULTAR / REVELAR PASOS)
-     ========================================================================== */
-  window.toggleExampleStep = function (stepEl) {
-    stepEl.classList.toggle('step-collapsed');
-  };
-
-  window.toggleAllSteps = function (containerId, reveal) {
-    const container = document.getElementById(containerId);
-    if (!container) return;
-    container.querySelectorAll('.calc-step-card').forEach((card) => {
-      if (reveal) {
-        card.classList.remove('step-collapsed');
-      } else {
-        card.classList.add('step-collapsed');
-      }
-    });
-  };
+  /* Control de acordeones de ejemplos delegado a core.js */
 
   window.redrawAllSimulators = function () {
     if (typeof window.renderSim21 === 'function') window.renderSim21();

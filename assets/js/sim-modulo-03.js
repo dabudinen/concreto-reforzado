@@ -19,7 +19,7 @@ const BAR_CATALOG = {
   8:  { label: 'No. 8 (1")',     db: 25.4, areaCm2: 5.10, mass: 3.973 },
   9:  { label: 'No. 9 (1-1/8")', db: 28.7, areaCm2: 6.45, mass: 5.060 },
   10: { label: 'No. 10 (1-1/4")',db: 32.3, areaCm2: 8.19, mass: 6.404 },
-  11: { label: 'No. 11 (1-3/8")',db: 35.8, areaCm2: 10.07, mass: 7.907 }
+  11: { label: 'No. 11 (1-3/8")',db: 35.8, areaCm2: 10.06, mass: 7.907 }
 };
 
 function calcBeta1(fc) {
@@ -661,7 +661,7 @@ function drawSim31Canvas(state) {
   ctx.fillText(`E.N. (c=${state.c.toFixed(1)} cm)`, secX + 4, Math.max(topY + 14, yEN - 5));
 
   // --- 2. DIAGRAMA DE DEFORMACIONES UNITARIAS DE BERNOULLI ---
-  const axisStrainX = 375;
+  const axisStrainX = Math.round(col2X - 24);
   ctx.strokeStyle = pal.concreteStroke;
   ctx.lineWidth = 1.6;
   ctx.beginPath();
@@ -1066,38 +1066,11 @@ function drawSim32Canvas(st) {
 
 /* ==========================================================================
    INICIALIZACIÓN Y VINCULACIÓN REACTIVA DE EVENTOS PARA EL MÓDULO 03
+   (Acordeones de ejemplos delegados centralmente a core.js)
    ========================================================================== */
-window.toggleExampleStep = function (stepEl) {
-  stepEl.classList.toggle('step-collapsed');
-};
-
-window.toggleAllSteps = function (containerId, reveal) {
-  const container = document.getElementById(containerId);
-  if (!container) return;
-  container.querySelectorAll('.calc-step-card').forEach((card) => {
-    if (reveal) {
-      card.classList.remove('step-collapsed');
-    } else {
-      card.classList.add('step-collapsed');
-    }
-  });
-};
-
-window.toggleSolutionMaster = function (btn) {
-  const content = btn.nextElementSibling;
-  if (!content) return;
-  const isHidden = content.style.display === 'none' || getComputedStyle(content).display === 'none';
-  if (isHidden) {
-    content.style.display = 'block';
-    btn.classList.add('active');
-    const icon = btn.querySelector('.solution-toggle-icon');
-    if (icon) icon.textContent = '▲';
-  } else {
-    content.style.display = 'none';
-    btn.classList.remove('active');
-    const icon = btn.querySelector('.solution-toggle-icon');
-    if (icon) icon.textContent = '▼';
-  }
+window.redrawAllSimulators = function () {
+  updateSim31();
+  updateSim32();
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -1143,47 +1116,3 @@ document.addEventListener('DOMContentLoaded', () => {
     updateSim32();
   });
 });
-
-
-/**
- * ============================================================================
- * CONTROL DE NAVEGACIÓN Y DESPLIEGUE DE EJERCICIOS COLAPSABLES (SECCIÓN 7.0)
- * ============================================================================
- */
-window.toggleExampleMacro = function(exampleId, forceState) {
-  const body = document.getElementById(exampleId);
-  const btn = document.getElementById(`macro-btn-${exampleId}`);
-  const arrow = document.getElementById(`macro-arrow-${exampleId}`);
-  const card = document.getElementById(`macro-${exampleId}`);
-  if (!body) return;
-
-  const isCurrentlyOpen = body.style.display !== 'none';
-  const shouldOpen = forceState !== undefined ? forceState : !isCurrentlyOpen;
-
-  if (shouldOpen) {
-    body.style.display = 'block';
-    if (arrow) arrow.textContent = '▲';
-    if (btn) btn.innerHTML = '<span>Ocultar Ejercicio</span> <span class="macro-arrow">▲</span>';
-    if (card) card.style.borderColor = 'var(--brand-primary)';
-  } else {
-    body.style.display = 'none';
-    if (arrow) arrow.textContent = '▼';
-    if (btn) btn.innerHTML = '<span>Ver Ejercicio Completo</span> <span class="macro-arrow">▼</span>';
-    if (card) card.style.borderColor = 'var(--border-color)';
-  }
-};
-
-window.toggleAllExamples = function(reveal) {
-  for (let i = 1; i <= 7; i++) {
-    const id = `sec-ejemplo-0${i}`;
-    window.toggleExampleMacro(id, reveal);
-  }
-};
-
-window.openAndJumpToExample = function(exampleId) {
-  window.toggleExampleMacro(exampleId, true);
-  const card = document.getElementById(`macro-${exampleId}`);
-  if (card) {
-    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-};

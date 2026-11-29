@@ -13,7 +13,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <!-- Sistema de Diseño Unificado -->
-  <link rel="stylesheet" href="../assets/css/styles.css?v=20261120" />
+  <link rel="stylesheet" href="../assets/css/styles.css?v=20261129" />
   <!-- Favicon e Iconografía Web -->
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32x32.png?v=3" />
   <link rel="icon" type="image/png" sizes="16x16" href="../assets/img/favicon-16x16.png?v=3" />
@@ -79,7 +79,7 @@
       <div>
         <div class="sidebar-section-title">Contenido del Módulo 06</div>
         <ul class="toc-list">
-          <li><a href="#portada-mod06" class="toc-link active"><span class="toc-num">00</span> <span>Portada y Bibliografía</span></a></li>
+          <li><a href="#portada-mod06" class="toc-link active"><span class="toc-num">00</span> <span>Portada del Módulo</span></a></li>
           <li><a href="#sec-1d-2d" class="toc-link"><span class="toc-num">1.0</span> <span>1. Clasificación 1D/2D y Espesores</span></a></li>
           <li><a href="#sec-maciza-1d" class="toc-link"><span class="toc-num">2.0</span> <span>2. Losas Macizas en Una Dirección</span></a></li>
           <li><a href="#sec-aligerada" class="toc-link"><span class="toc-num">3.0</span> <span>3. Losas Aligeradas (Nervadas C.8.13)</span></a></li>
@@ -95,6 +95,7 @@
           <li style="padding-left: 1rem;"><a href="#macro-ej-7-5" class="toc-link" style="font-size: 0.8rem;"><span class="toc-num">7.5</span> <span>Deflexiones (Branson Ie)</span></a></li>
           <li style="padding-left: 1rem;"><a href="#macro-ej-7-6" class="toc-link" style="font-size: 0.8rem;"><span class="toc-num">7.6</span> <span>Losa Bidireccional con Vigas</span></a></li>
           <li style="padding-left: 1rem;"><a href="#macro-ej-7-7" class="toc-link" style="font-size: 0.8rem;"><span class="toc-num">7.7</span> <span>Punzonamiento, Ábacos y Studs</span></a></li>
+                  <li><a href="#sec-bibliografia-mod6" class="toc-link"><span class="toc-num">REF</span> <span>Bibliografía y Referencias</span></a></li>
         </ul>
       </div>
 
@@ -364,44 +365,8 @@
       <!-- ===================================================================
            00. RESPALDO ACADÉMICO Y TEXTOS DE REFERENCIA DEL MÓDULO 06
            =================================================================== -->
-      <section class="lesson-section" id="sec-bibliografia-mod6">
-        <div class="section-header">
-          <div class="section-tag-row">
-            <span class="section-num">00 • Respaldo Académico y Normativo</span>
-          </div>
-          <h2 class="section-title">Textos de Referencia y Fundamentos del Módulo 6</h2>
-          <p class="section-lead">
-            La formulación de losas macizas, sistemas aligerados unidireccionales, escaleras autoportantes, inercia efectiva de Branson, Método de Diseño Directo y punzonamiento bidireccional se apoya en:
-          </p>
-        </div>
+      
 
-        <div class="grid-4">
-          <div class="tech-card accent-blue">
-            <div class="tech-card-title">NSR-10 (Títulos B y C)</div>
-            <p>
-              Título <strong>B</strong> (Cargas muertas y vivas de ocupación) y Título <strong>C</strong>: Cap. <code>C.7.12</code> (Retracción), <code>C.8.3 / C.8.13</code> (Coeficientes y nervadas), <code>C.9.5</code> (Deflexiones), <code>C.11.11</code> (Punzonamiento) y <code>C.13</code> (Dos direcciones).
-            </p>
-          </div>
-          <div class="tech-card accent-emerald">
-            <div class="tech-card-title">ACI Committee 318 (318-19 / 318-25)</div>
-            <p>
-              Requisitos estándar de diseño de losas en una y dos direcciones, longitud de desarrollo, cuantías mínimas, ábacos (<em>drop panels</em>), refuerzo de torsión en esquinas y <em>shear stud rails</em>.
-            </p>
-          </div>
-          <div class="tech-card accent-amber">
-            <div class="tech-card-title">Nilson, Darwin &amp; Dolan / Wight</div>
-            <p>
-              <em>Diseño de Estructuras de Concreto</em> y <em>Reinforced Concrete: Mechanics and Design</em> — deducción del Método Directo, franjas de columna/central e inercia de Branson ($I_e$).
-            </p>
-          </div>
-          <div class="tech-card accent-violet">
-            <div class="tech-card-title">Segura Franco &amp; Rochel Awad</div>
-            <p>
-              <em>Estructuras de Concreto I</em> (UNAL) y <em>Hormigón Armado</em> (EAFIT) — criterios constructivos colombianos, escaleras en proyección horizontal, tabla CR.9.5 y riostras de losas nervadas.
-            </p>
-          </div>
-        </div>
-      </section>
 
       <!-- ===================================================================
            SECCIÓN 1.0: CLASIFICACIÓN Y ESPESORES MÍNIMOS
@@ -2608,7 +2573,7 @@
                 <span>📐 Viga-Nervio: <strong>L = 7.00 m, 300×500 mm (As = 3#7, A's = 2#4)</strong></span>
                 <span>🧱 Servicio: <strong>wD = 12.0 kN/m, wL = 8.0 kN/m (25% sost.) | Mcr = 35.51 kN·m</strong></span>
                 <span>⚡ Inicial h=50 cm: <strong>Ie,DL = 1307×10⁶ mm⁴ | Δdespués = 34.06 mm &gt; L/480 (14.58 mm) ❌</strong></span>
-                <span>✅ Rediseño h=65 cm: <strong>A's = 2#6 | λΔ = 1.723 | Δdespués = 13.46 mm ≤ 14.58 mm</strong></span>
+                <span>✅ Rediseño h=68 cm (actualizando peso propio +1.30 kN/m): <strong>A's = 2#6 | Δdespués ≤ 14.58 mm</strong></span>
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0;">
@@ -2833,7 +2798,7 @@
                             <path d="M 34,36 Q 223,98 412,36" fill="rgba(5,150,105,0.12)" stroke="#059669" stroke-width="2.4"/>
                             <!-- Curva falla h=500 -->
                             <path d="M 34,36 Q 223,172 412,36" fill="none" stroke="#DC2626" stroke-width="2.2"/>
-                            <text x="223" y="68" fill="#065F46" font-size="8.6" font-weight="800" text-anchor="middle">h=650 mm + 2#6: Δ = 13.46 mm ✓</text>
+                            <text x="223" y="68" fill="#065F46" font-size="8.6" font-weight="800" text-anchor="middle">h=680 mm (+ΔwD) + 2#6: Δ ≤ 14.58 mm ✓</text>
                             <text x="223" y="92" fill="#0F172A" font-size="8.2" font-weight="800" text-anchor="middle">Límite L/480 = 14.58 mm</text>
                             <text x="223" y="138" fill="#DC2626" font-size="8.6" font-weight="800" text-anchor="middle">h=500 mm inicial: Δ = 34.06 mm ❌</text>
                             <text x="223" y="156" fill="#475569" font-size="8" text-anchor="middle">Deflexión ocurrida después de instalar tabiquería frágil (t = 5 años)</text>
@@ -2873,7 +2838,7 @@
                 <span style="font-weight: 700; font-size: 0.98rem; color: var(--text-main);">Losa Maciza en Dos Direcciones sobre Vigas Rígidas ($4.80 \times 6.00\text{ m}$, $h = 13\text{ cm}$)</span>
               </div>
               <div style="font-size: 0.82rem; color: var(--text-muted); display: flex; gap: 0.85rem; flex-wrap: wrap;">
-                <span>📐 Panel: <strong>la = 4.80 m, lb = 6.00 m (m = 0.80), h = 13 cm (P/180)</strong></span>
+                <span>📐 Panel: <strong>la = 4.80 m, lb = 6.00 m (m = 0.80), h = 14 cm (Ec. C.9-13)</strong></span>
                 <span>🧱 Materiales: <strong>f'c = 24 MPa | fy = 420 MPa | wu = 12.18 kN/m²</strong></span>
                 <span>⚡ Momentos: <strong>Dir. A: 16.56⁻ / 12.35⁺ | Dir. B: 10.53⁻ / 7.90⁺ kN·m/m</strong></span>
                 <span>🔩 Parrillas: <strong>Dir. A: No.4 @ 25 / No.3 @ 20 | Dir. B: No.3 @ 22 / @ 25 cm</strong></span>
@@ -2952,7 +2917,7 @@
                   <div class="calc-step-header" onclick="toggleExampleStep(this.parentElement)">
                     <div class="calc-step-title">
                       <span class="calc-step-badge">PASO 1</span>
-                      <span>Clasificación Bidireccional ($m = 0.80$) y Espesor Mínimo ($P/180$)</span>
+                      <span>Clasificación Bidireccional ($m = 0.80$) y Espesor Mínimo (NSR-10 Ec. C.9-13: $h_{\min} = 139.7 \to 14\text{ cm}$)</span>
                     </div>
                     <span class="calc-step-toggle">Mostrar / Ocultar</span>
                   </div>
@@ -3276,7 +3241,8 @@
                         \text{Extensión } \ge \frac{L}{6} &= \frac{7500}{6} = 1\,250\text{ mm/lado} \implies \text{Ábaco } \mathbf{2.50\text{ m} \times 2.50\text{ m}} \\[4pt]
                         \text{Sobreespesor } \ge \frac{h}{4} &= 55\text{ mm} \implies \text{Adopta } 100\text{ mm} \implies \mathbf{h_d = 320\text{ mm}}, \;\; d_d = 290\text{ mm} \\[6pt]
                         \text{En columna } (b_{01} = 4(450 + 290) = 2\,960\text{ mm}): \quad & \phi V_{c1} = 0.75(0.33\sqrt{28})(2960)(290)\times 10^{-3} = \mathbf{1\,124.2\text{ kN}} \ge 780.0\text{ kN}\;\checkmark \\[4pt]
-                        \text{Fuera del ábaco } (b_{02} = 4(2500 + 190) = 10\,760\text{ mm}): \quad & \phi V_{c2} = 0.75(0.33\sqrt{28})(10\,760)(190)\times 10^{-3} = \mathbf{2\,677.4\text{ kN}} \gg 780.0\text{ kN}\;\checkmark
+                        \text{Fuera del ábaco } (b_{02} = 10\,760\text{ mm},\; b_{02}/d = 56.6 > 20): \quad & \text{Rige Ec. C.11-32: } v_c = 0.083\!\left(\frac{40(190)}{10\,760}+2\right)\!\sqrt{28} = \mathbf{1.189\text{ MPa}} < 1.746\text{ MPa} \\[4pt]
+                        & \phi V_{c2} = 0.75(1.189)(10\,760)(190)\times 10^{-3} = \mathbf{1\,822.1\text{ kN}} \gg 780.0\text{ kN}\;\checkmark
                         \end{aligned}$$
                       </div>
                     </div>
@@ -3349,7 +3315,7 @@
                             <rect x="148" y="88" width="60" height="50" fill="#CBD5E1" stroke="#334155" stroke-width="1.5"/>
                             <line x1="148" y1="88" x2="128" y2="36" stroke="#059669" stroke-width="1.8" stroke-dasharray="3,2"/>
                             <line x1="208" y1="88" x2="228" y2="36" stroke="#059669" stroke-width="1.8" stroke-dasharray="3,2"/>
-                            <text x="178" y="156" fill="#065F46" font-size="8.4" font-weight="800" text-anchor="middle">φV<tspan dy="2" font-size="6.5">c1</tspan><tspan dy="-2"> = 1124.2 kN ✓ | φV</tspan><tspan dy="2" font-size="6.5">c2</tspan><tspan dy="-2"> = 2677.4 kN ✓</tspan></text>
+                            <text x="178" y="156" fill="#065F46" font-size="8.4" font-weight="800" text-anchor="middle">φV<tspan dy="2" font-size="6.5">c1</tspan><tspan dy="-2"> = 1124.2 kN ✓ | φV</tspan><tspan dy="2" font-size="6.5">c2</tspan><tspan dy="-2"> = 1822.1 kN ✓</tspan></text>
                           </g>
                           <!-- Opción B -->
                           <g transform="translate(408, 48)">
@@ -3398,6 +3364,46 @@
           <a href="modulo-07-cimentaciones.html" class="btn-primary">Ir al Módulo 07 →</a>
         </div>
       </div>
+    
+      <!-- BIBLIOGRAFÍA DE REFERENCIA DEL MÓDULO (UBICADA AL CIERRE) -->
+      <section class="lesson-section" id="sec-bibliografia-mod6">
+        <div class="section-header">
+          <div class="section-tag-row">
+            <span class="section-num">00 • Respaldo Académico y Normativo</span>
+          </div>
+          <h2 class="section-title">Textos de Referencia y Fundamentos del Módulo 6</h2>
+          <p class="section-lead">
+            La formulación de losas macizas, sistemas aligerados unidireccionales, escaleras autoportantes, inercia efectiva de Branson, Método de Diseño Directo y punzonamiento bidireccional se apoya en:
+          </p>
+        </div>
+
+        <div class="grid-4">
+          <div class="tech-card accent-blue">
+            <div class="tech-card-title">NSR-10 (Títulos B y C)</div>
+            <p>
+              Título <strong>B</strong> (Cargas muertas y vivas de ocupación) y Título <strong>C</strong>: Cap. <code>C.7.12</code> (Retracción), <code>C.8.3 / C.8.13</code> (Coeficientes y nervadas), <code>C.9.5</code> (Deflexiones), <code>C.11.11</code> (Punzonamiento) y <code>C.13</code> (Dos direcciones).
+            </p>
+          </div>
+          <div class="tech-card accent-emerald">
+            <div class="tech-card-title">ACI Committee 318 (318-19 / 318-25)</div>
+            <p>
+              Requisitos estándar de diseño de losas en una y dos direcciones, longitud de desarrollo, cuantías mínimas, ábacos (<em>drop panels</em>), refuerzo de torsión en esquinas y <em>shear stud rails</em>.
+            </p>
+          </div>
+          <div class="tech-card accent-amber">
+            <div class="tech-card-title">Nilson, Darwin &amp; Dolan / Wight</div>
+            <p>
+              <em>Diseño de Estructuras de Concreto</em> y <em>Reinforced Concrete: Mechanics and Design</em> — deducción del Método Directo, franjas de columna/central e inercia de Branson ($I_e$).
+            </p>
+          </div>
+          <div class="tech-card accent-violet">
+            <div class="tech-card-title">Segura Franco &amp; Rochel Awad</div>
+            <p>
+              <em>Estructuras de Concreto I</em> (UNAL) y <em>Hormigón Armado</em> (EAFIT) — criterios constructivos colombianos, escaleras en proyección horizontal, tabla CR.9.5 y riostras de losas nervadas.
+            </p>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -3808,7 +3814,7 @@
   </div>
 
   <!-- Scripts Globales y Simulador del Módulo 06 -->
-  <script src="../assets/js/core.js?v=20261120"></script>
-  <script src="../assets/js/sim-modulo-06.js?v=20261120"></script>
+  <script src="../assets/js/core.js?v=20261129"></script>
+  <script src="../assets/js/sim-modulo-06.js?v=20261129"></script>
 </body>
 </html>

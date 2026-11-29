@@ -419,9 +419,11 @@ function updateSim71() {
 function drawSim71Canvas(st) {
   const canvas = document.getElementById('canvas-sim71');
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
+  const _hidpi = typeof window.setupHiDPICanvas === 'function' ? window.setupHiDPICanvas(canvas) : null;
+  const ctx = _hidpi ? _hidpi.ctx : canvas.getContext('2d');
+  const W = _hidpi ? _hidpi.width : canvas.width;
+  const H = _hidpi ? _hidpi.height : canvas.height;
   const pal = getThemePaletteMod07();
-  const W = canvas.width, H = canvas.height;
   drawGridMod07(ctx, W, H, pal);
 
   // ---------------- Panel Izquierdo: Vista en Planta ----------------
@@ -858,9 +860,10 @@ function updateSim72() {
   const Pu1 = P1 * fact;
   const Ru1 = R1 * fact;
 
-  // Momento flector máximo en la viga de enlace (en la cara interior de la columna 1)
-  // M_viga = Ru1 * e (momento negativo que produce tracción en la cara superior)
-  const MuViga = Ru1 * e; // kN·m
+  // Momento flector máximo exacto en la viga de enlace (en el punto de cortante nulo x0 = Pu1 / wu1)
+  const wu1 = Ru1 / Math.max(L1, 0.2);
+  const x0 = Math.min(L1, Pu1 / Math.max(wu1, 1e-6));
+  const MuViga = Math.abs(-Pu1 * Math.max(0, x0 - c1M / 2.0) + 0.5 * wu1 * x0 * x0); // kN·m exacto
   const VuViga = Ru1 - Pu1; // kN (cortante en la viga de enlace)
 
   // 5. Diseño a flexión de la viga de enlace (acero superior)
@@ -910,6 +913,9 @@ function updateSim72() {
   } else if (discViga <= 0) {
     statusEl.className = 'status-badge status-danger';
     statusEl.innerHTML = `❌ VIGA DE ENLACE INSUFICIENTE A FLEXIÓN: Aumente la altura hv de la viga para soportar el momento de volcamiento.`;
+  } else if (VuViga > phiVcViga) {
+    statusEl.className = 'status-badge status-warn';
+    statusEl.innerHTML = `⚠️ CORTANTE EN VIGA DE ENLACE EXCEDE φVc (${VuViga.toFixed(1)} > ${phiVcViga.toFixed(1)} kN): Diseñe estribos cerrados para Vs = ${((VuViga - phiVcViga)/0.75).toFixed(1)} kN o aumente bv×hv.`;
   } else {
     statusEl.className = 'status-badge status-ok';
     statusEl.innerHTML = `✅ VIGA DE ENLACE Y ZAPATAS VERIFICADAS: Volcamiento equilibrado, presiones admisibles cumplidas y viga dimensionada correctamente.`;
@@ -924,9 +930,11 @@ function updateSim72() {
 function drawSim72Canvas(st) {
   const canvas = document.getElementById('canvas-sim72');
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
+  const _hidpi = typeof window.setupHiDPICanvas === 'function' ? window.setupHiDPICanvas(canvas) : null;
+  const ctx = _hidpi ? _hidpi.ctx : canvas.getContext('2d');
+  const W = _hidpi ? _hidpi.width : canvas.width;
+  const H = _hidpi ? _hidpi.height : canvas.height;
   const pal = getThemePaletteMod07();
-  const W = canvas.width, H = canvas.height;
   drawGridMod07(ctx, W, H, pal);
 
   ctx.fillStyle = pal.textMain;

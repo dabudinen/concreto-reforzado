@@ -13,7 +13,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <!-- Sistema de Diseño Unificado -->
-  <link rel="stylesheet" href="../assets/css/styles.css?v=20261129" />
+  <link rel="stylesheet" href="../assets/css/styles.css?v=20261216" />
   <!-- Favicon e Iconografía Web -->
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32x32.png?v=3" />
   <link rel="icon" type="image/png" sizes="16x16" href="../assets/img/favicon-16x16.png?v=3" />
@@ -84,7 +84,9 @@
           <li><a href="#sec-maciza-1d" class="toc-link"><span class="toc-num">2.0</span> <span>2. Losas Macizas en Una Dirección</span></a></li>
           <li><a href="#sec-aligerada" class="toc-link"><span class="toc-num">3.0</span> <span>3. Losas Aligeradas (Nervadas C.8.13)</span></a></li>
           <li><a href="#sec-escaleras" class="toc-link"><span class="toc-num">4.0</span> <span>4. Escaleras como Losas Inclinadas</span></a></li>
-          <li><a href="#sec-dos-dir" class="toc-link"><span class="toc-num">5.0</span> <span>5. Dos Direcciones y Punzonamiento</span></a></li>
+          <li><a href="#sec-dos-dir" class="toc-link"><span class="toc-num">5.0</span> <span>5. Losas en Dos Direcciones (MDD)</span></a></li>
+          <li style="padding-left: 1rem;"><a href="#sec-deflexiones" class="toc-link" style="font-size: 0.82rem;"><span class="toc-num">5.1</span> <span>Deflexiones y Branson (I<sub>e</sub>)</span></a></li>
+          <li style="padding-left: 1rem;"><a href="#sec-punzonamiento" class="toc-link" style="font-size: 0.82rem;"><span class="toc-num">5.2</span> <span>Punzonamiento, Ábacos y Studs</span></a></li>
           <li style="padding-left: 1rem;"><a href="#sec-algoritmos-losas" class="toc-link" style="font-size: 0.82rem;"><span class="toc-num">5.3</span> <span>Algoritmos Diseño y Revisión</span></a></li>
           <li><a href="#sec-lab-mod06" class="toc-link"><span class="toc-num">6.0</span> <span>6. Laboratorios Interactivos</span></a></li>
           <li><a href="#sec-ejemplos-mod06" class="toc-link"><span class="toc-num">7.0</span> <span>7. Ejemplos Resueltos Paso a Paso</span></a></li>
@@ -422,6 +424,14 @@
         <!-- FIGURA 6.1 -->
         <figure class="diagram-figure" style="max-width: 860px; margin: 1.35rem auto;">
           <svg class="diagram-svg" viewBox="0 0 860 248" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="background: #FFFFFF; border-radius: 10px; border: 1px solid #CBD5E1; font-family: Inter, sans-serif;">
+            <defs>
+              <marker id="m6-fig1-arrow-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+              </marker>
+              <marker id="m6-fig1-arrow-emerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+              </marker>
+            </defs>
             <rect x="0" y="0" width="860" height="34" fill="#F8FAFC"/>
             <line x1="0" y1="34" x2="860" y2="34" stroke="#E2E8F0" stroke-width="1.2"/>
             <text x="430" y="22" fill="#0F172A" font-size="11.5" font-weight="800" text-anchor="middle">
@@ -435,10 +445,10 @@
               <rect x="52" y="40" width="284" height="92" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.2"/>
               <rect x="52" y="40" width="284" height="8" fill="#1E40AF"/>
               <rect x="52" y="124" width="284" height="8" fill="#1E40AF"/>
-              <line x1="120" y1="86" x2="120" y2="54" stroke="#2563EB" stroke-width="2" marker-end="url(#m6-arrow-blue)"/>
-              <line x1="120" y1="86" x2="120" y2="118" stroke="#2563EB" stroke-width="2" marker-end="url(#m6-arrow-blue)"/>
-              <line x1="268" y1="86" x2="268" y2="54" stroke="#2563EB" stroke-width="2" marker-end="url(#m6-arrow-blue)"/>
-              <line x1="268" y1="86" x2="268" y2="118" stroke="#2563EB" stroke-width="2" marker-end="url(#m6-arrow-blue)"/>
+              <line x1="120" y1="86" x2="120" y2="54" stroke="#2563EB" stroke-width="2" marker-end="url(#m6-fig1-arrow-blue)"/>
+              <line x1="120" y1="86" x2="120" y2="118" stroke="#2563EB" stroke-width="2" marker-end="url(#m6-fig1-arrow-blue)"/>
+              <line x1="268" y1="86" x2="268" y2="54" stroke="#2563EB" stroke-width="2" marker-end="url(#m6-fig1-arrow-blue)"/>
+              <line x1="268" y1="86" x2="268" y2="118" stroke="#2563EB" stroke-width="2" marker-end="url(#m6-fig1-arrow-blue)"/>
               <text x="36" y="88" fill="#0F172A" font-size="9" font-weight="800" text-anchor="middle" transform="rotate(-90 36 88)">l<tspan dy="2" font-size="7">a</tspan><tspan dy="-2"> (corta)</tspan></text>
               <text x="194" y="148" fill="#0F172A" font-size="9" font-weight="800" text-anchor="middle">l<tspan dy="2" font-size="7">b</tspan><tspan dy="-2"> ≥ 2 · l</tspan><tspan dy="2" font-size="7">a</tspan><tspan dy="-2"> (ej. 8.0 m vs. 3.5 m)</tspan></text>
               <text x="194" y="168" fill="#475569" font-size="8.4" text-anchor="middle">Acero principal paralelo a l<tspan dy="2" font-size="6.8">a</tspan><tspan dy="-2"> | Franja de diseño b = 1.00 m</tspan></text>
@@ -455,10 +465,10 @@
               <line x1="296" y1="40" x2="250" y2="86" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
               <line x1="296" y1="132" x2="250" y2="86" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
               <line x1="138" y1="86" x2="250" y2="86" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
-              <line x1="194" y1="86" x2="194" y2="48" stroke="#059669" stroke-width="2" marker-end="url(#m6-arrow-emerald)"/>
-              <line x1="194" y1="86" x2="194" y2="124" stroke="#059669" stroke-width="2" marker-end="url(#m6-arrow-emerald)"/>
-              <line x1="194" y1="86" x2="100" y2="86" stroke="#2563EB" stroke-width="1.8" marker-end="url(#m6-arrow-blue)"/>
-              <line x1="194" y1="86" x2="288" y2="86" stroke="#2563EB" stroke-width="1.8" marker-end="url(#m6-arrow-blue)"/>
+              <line x1="194" y1="86" x2="194" y2="48" stroke="#059669" stroke-width="2" marker-end="url(#m6-fig1-arrow-emerald)"/>
+              <line x1="194" y1="86" x2="194" y2="124" stroke="#059669" stroke-width="2" marker-end="url(#m6-fig1-arrow-emerald)"/>
+              <line x1="194" y1="86" x2="100" y2="86" stroke="#2563EB" stroke-width="1.8" marker-end="url(#m6-fig1-arrow-blue)"/>
+              <line x1="194" y1="86" x2="288" y2="86" stroke="#2563EB" stroke-width="1.8" marker-end="url(#m6-fig1-arrow-blue)"/>
               <text x="194" y="148" fill="#065F46" font-size="9" font-weight="800" text-anchor="middle">w<tspan dy="2" font-size="7">a</tspan><tspan dy="-2">/w</tspan><tspan dy="2" font-size="7">b</tspan><tspan dy="-2"> = (l</tspan><tspan dy="2" font-size="7">b</tspan><tspan dy="-2">/l</tspan><tspan dy="2" font-size="7">a</tspan><tspan dy="-2">)</tspan><tspan dy="-3" font-size="7">4</tspan><tspan dy="3"> (ej. 6.0 m vs. 4.8 m)</tspan></text>
               <text x="194" y="168" fill="#475569" font-size="8.4" text-anchor="middle">Parrilla resistente en ambas direcciones + torsión en esquinas</text>
             </g>
@@ -871,6 +881,11 @@
         <!-- FIGURA 6.4 -->
         <figure class="diagram-figure" style="max-width: 860px; margin: 1.35rem auto;">
           <svg class="diagram-svg" viewBox="0 0 860 250" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="background: #FFFFFF; border-radius: 10px; border: 1px solid #CBD5E1; font-family: Inter, sans-serif;">
+            <defs>
+              <marker id="m6-fig4-arrow-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+              </marker>
+            </defs>
             <rect x="0" y="0" width="860" height="34" fill="#F8FAFC"/>
             <line x1="0" y1="34" x2="860" y2="34" stroke="#E2E8F0" stroke-width="1.2"/>
             <text x="430" y="22" fill="#0F172A" font-size="11.5" font-weight="800" text-anchor="middle">
@@ -902,7 +917,7 @@
               <text x="79" y="46" fill="#B91C1C" font-size="8.5" font-weight="800" text-anchor="middle">❌ INCORRECTO</text>
               <path d="M 28,128 L 76,94 L 128,94" fill="none" stroke="#334155" stroke-width="1.4"/>
               <path d="M 34,138 L 78,108 L 128,108" fill="none" stroke="#DC2626" stroke-width="2.4"/>
-              <line x1="78" y1="108" x2="90" y2="128" stroke="#DC2626" stroke-width="1.8" marker-end="url(#m6-arrow-red)"/>
+              <line x1="78" y1="108" x2="90" y2="128" stroke="#DC2626" stroke-width="1.8" marker-end="url(#m6-fig4-arrow-red)"/>
               <text x="79" y="150" fill="#991B1B" font-size="7.6" font-weight="700" text-anchor="middle">Empuje radial expulsa</text>
               <text x="79" y="162" fill="#991B1B" font-size="7.6" font-weight="700" text-anchor="middle">el recubrimiento</text>
               <!-- Correcto -->
@@ -926,7 +941,7 @@
            =================================================================== -->
       <div class="chapter-divider">
         <span class="chapter-divider-num">TÓPICO 05</span>
-        <span class="chapter-divider-title">Método Directo (C.13.6), Branson (Ie), Punzonamiento (C.11.11) y Algoritmos</span>
+        <span class="chapter-divider-title">Losas en Dos Direcciones (C.13.6), Deflexiones (Branson) y Punzonamiento (C.11.11)</span>
         <span class="chapter-divider-line"></span>
       </div>
 
@@ -936,7 +951,7 @@
             <span class="section-num-badge">5.0</span>
             <span class="norm-pill">NSR-10 C.9.5.2, C.11.11 y C.13.6</span>
           </div>
-          <h2 class="section-title">5. Losas en Dos Direcciones: Método Directo, Deflexiones Diferidas y Punzonamiento</h2>
+          <h2 class="section-title">5. Losas en Dos Direcciones: Método de Diseño Directo (C.13.6)</h2>
           <p class="section-lead">
             En placas en dos direcciones —tanto apoyadas sobre vigas perimetrales como placas planas sobre columnas— el equilibrio estático de todo el panel se captura mediante el momento total $M_0$ repartido en franjas de columna (CS) y central (MS), complementado con el control de flechas a largo plazo y el chequeo crítico de punzonamiento alrededor de las columnas.
           </p>
@@ -995,9 +1010,19 @@
           </table>
         </div>
 
-        <h3 style="margin: 1.35rem 0 0.7rem; font-size: 1.08rem; color: var(--brand-primary);">
-          5.2 Deflexiones Explícitas (Inercia Efectiva de Branson $I_e$) y Punzonamiento Bidireccional ($b_0$ a $d/2$)
-        </h3>
+      </section>
+
+      <section id="sec-deflexiones" class="content-section">
+        <div class="section-header">
+          <div class="section-tag-row">
+            <span class="section-num-badge">5.1</span>
+            <span class="norm-pill">NSR-10 C.9.5.2.3 y C.9.5.2.5</span>
+          </div>
+          <h2 class="section-title">5.1 Control Explícito de Deflexiones: Inercia de Branson ($I_e$) y Flecha Diferida</h2>
+          <p class="section-lead">
+            Cuando no se cumplen las relaciones conservadoras de espesor mínimo (o al soportar tabiquería frágil según <code>CR.9.5</code>), se evalúa explícitamente la pérdida progresiva de rigidez por fisuración ($I_e$) y el flujo plástico a largo plazo ($\lambda_\Delta$).
+          </p>
+        </div>
         <div class="cards-grid-2">
           <div class="math-card">
             <div class="math-card-header">
@@ -1012,6 +1037,32 @@
             </div>
           </div>
 
+          <div class="math-card normative-amber">
+            <div class="math-card-header">
+              <span class="math-card-title">Tabla Límites de Deflexión Admisibles ($\Delta_{\text{lím}}$)</span>
+              <span class="norm-pill">NSR-10 Tabla C.9.5(b)</span>
+            </div>
+            <ul style="padding-left: 1.15rem; font-size: 0.87rem; line-height: 1.65; color: var(--text-body); margin: 0;">
+              <li><strong>Cubiertas planas sin elementos no estructurales frágiles:</strong> $\Delta_{i,L} \le \mathbf{L/180}$.</li>
+              <li><strong>Entrepisos sin muros divisorios frágiles:</strong> $\Delta_{i,L} \le \mathbf{L/360}$.</li>
+              <li><strong>Entrepisos con elementos no estructurales susceptibles de dañarse (mampostería/particiones frágiles):</strong> suma después de colocar acabados $\Delta_{\text{después}} = \lambda_\Delta \Delta_{i,\text{sost}} + \Delta_{i,L,\text{no sost}} \le \mathbf{L/480}$.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-punzonamiento" class="content-section">
+        <div class="section-header">
+          <div class="section-tag-row">
+            <span class="section-num-badge">5.2</span>
+            <span class="norm-pill">NSR-10 C.11.11 y C.13.2.5</span>
+          </div>
+          <h2 class="section-title">5.2 Punzonamiento Bidireccional, Ábacos y Rieles de Pernos (<em>Stud Rails</em>)</h2>
+          <p class="section-lead">
+            En placas planas sin vigas, el cortante en dos direcciones alrededor de columnas genera una falla súbita tronco-piramidal a distancia $d/2$ de la cara de apoyo, gobernada por el perímetro crítico $b_0$ y mitigada mediante ábacos o conectores <em>stud rails</em>.
+          </p>
+        </div>
+        <div class="cards-grid-1">
           <div class="math-card normative-emerald">
             <div class="math-card-header">
               <span class="math-card-title">Punzonamiento sin Estribos (Perímetro Crítico $b_0$ a $d/2$)</span>
@@ -2133,14 +2184,14 @@
                     <div class="math-card">
                       <div class="math-card-header">
                         <span class="math-card-title">Límites de Losa Nervada para Aplicar $1.10\,\phi V_c$</span>
-                        <span class="norm-pill">NSR-10 C.8.13 y Tabla C.9.5(a)</span>
+                        <span class="norm-pill">NSR-10 C.8.13, C.9.5(a) y CR.9.5</span>
                       </div>
                       <div class="math-formula">
                         $$\begin{aligned}
                         b_w &= 120\text{ mm} \ge 100\text{ mm}\;\checkmark, \qquad h_{\text{libre}} = 400 - 50 = 350\text{ mm} \le 5\,b_w = 600\text{ mm}\;\checkmark \\[4pt]
                         s &= 800\text{ mm} \le \min(2.5h,\;1200) = \mathbf{1000\text{ mm}}\;\checkmark \\[4pt]
                         t_f &= 50\text{ mm} \ge \max\left(45,\;\frac{s_{\text{libre}}}{20} = \frac{680}{20} = 34\right) = 45\text{ mm}\;\checkmark \\[6pt]
-                        h_{\min} &= \frac{\ell_{\text{ejes}}}{18.5} = \frac{5.00\text{ m}}{18.5} = \mathbf{0.270\text{ m}} \le h = 0.40\text{ m}\;\checkmark
+                        h_{\min,\text{C.9.5(a)}} &= \frac{\ell_{\text{ejes}}}{18.5} = \mathbf{0.270\text{ m}}, \qquad h_{\min,\text{CR.9.5 (no frágil)}} = \frac{5.00}{14} = \mathbf{0.357\text{ m}} \le h = 0.40\text{ m}\;\checkmark
                         \end{aligned}$$
                       </div>
                     </div>
@@ -2191,7 +2242,7 @@
                       <div class="math-formula">
                         $$\begin{aligned}
                         M_u^- &= \frac{w_u\,l_n^2}{9} = \frac{9.13(4.60)^2}{9} = \mathbf{21.46\text{ kN}\cdot\text{m}} \quad (\text{apoyo interior}) \\[4pt]
-                        M_u^+ &= \frac{w_u\,l_n^2}{11} = \frac{9.13(4.60)^2}{11} = \mathbf{17.56\text{ kN}\cdot\text{m}} \quad (\text{centro tramo}) \\[4pt]
+                        M_u^+ &= \frac{w_u\,l_n^2}{11} = \frac{9.13(4.60)^2}{11} = \mathbf{17.56\text{ kN}\cdot\text{m}} \quad (\text{tramo extremo con apoyo exterior integral C.8.3.3; } 1/14 \text{ si libre}) \\[4pt]
                         V_{u,\text{cara}} &= 1.15\,\frac{w_u\,l_n}{2} = 1.15\,\frac{9.13(4.60)}{2} = \mathbf{24.15\text{ kN}}
                         \end{aligned}$$
                       </div>
@@ -2573,7 +2624,7 @@
                 <span>📐 Viga-Nervio: <strong>L = 7.00 m, 300×500 mm (As = 3#7, A's = 2#4)</strong></span>
                 <span>🧱 Servicio: <strong>wD = 12.0 kN/m, wL = 8.0 kN/m (25% sost.) | Mcr = 35.51 kN·m</strong></span>
                 <span>⚡ Inicial h=50 cm: <strong>Ie,DL = 1307×10⁶ mm⁴ | Δdespués = 34.06 mm &gt; L/480 (14.58 mm) ❌</strong></span>
-                <span>✅ Rediseño h=68 cm (actualizando peso propio +1.30 kN/m): <strong>A's = 2#6 | Δdespués ≤ 14.58 mm</strong></span>
+                <span>✅ Rediseño h=68 cm (+1.30 kN/m peso propio): <strong>A's = 2#6 | Δdespués = 12.74 ≤ 14.58 mm</strong></span>
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0;">
@@ -2765,22 +2816,22 @@
                   <div class="calc-step-header" onclick="toggleExampleStep(this.parentElement)">
                     <div class="calc-step-title">
                       <span class="calc-step-badge">PASO 5</span>
-                      <span>Rediseño por Rigidez ($h = 650\text{ mm}$, $A'_s = 2\text{ No. }6$) y Verificación Final</span>
+                      <span>Rediseño por Rigidez ($h = 680\text{ mm}$, $A'_s = 2\text{ No. }6$) con Actualización de Peso Propio</span>
                     </div>
                     <span class="calc-step-toggle">Mostrar / Ocultar</span>
                   </div>
                   <div class="calc-step-body">
                     <div class="math-card normative-emerald">
                       <div class="math-card-header">
-                        <span class="math-card-title">Solución Conforme con Tabiquería Frágil ($d = 590\text{ mm}$)</span>
+                        <span class="math-card-title">Solución Conforme con Tabiquería Frágil ($h = 680\text{ mm}, d = 620\text{ mm}, \Delta w_D = +1.30\text{ kN/m}$)</span>
                         <span class="norm-pill">Rediseño NSR-10 CR.9.5</span>
                       </div>
                       <div class="math-formula">
                         $$\begin{aligned}
-                        \text{Se adopta } \mathbf{h = 650\text{ mm}}\;(d &= 590\text{ mm}), \;\; \mathbf{A'_s = 2\text{ No. }6}\;(568\text{ mm}^2): \\[4pt]
-                        I_g &= 6\,866\times 10^6\text{ mm}^4, \;\; M_{cr} = \mathbf{60.02\text{ kN}\cdot\text{m}}, \;\; I_{cr} = 2\,459\times 10^6\text{ mm}^4 \\[4pt]
-                        I_{e,D} &= \mathbf{4\,858\times 10^6\text{ mm}^4}, \;\; I_{e,D+L} = \mathbf{2\,977\times 10^6\text{ mm}^4} \implies \Delta_{i,D} = 3.59\text{ mm},\;\; \Delta_{i,L} = 6.17\text{ mm} \\[6pt]
-                        \lambda_\Delta &= \frac{2.0}{1 + 50(0.00321)} = \mathbf{1.723} \implies \mathbf{\Delta_{\text{después}}} = 1.723\big(3.59 + 0.25(6.17)\big) + 0.75(6.17) = \mathbf{13.46\text{ mm}} \le \mathbf{14.58\text{ mm}}\;\checkmark
+                        \text{Se adopta } \mathbf{h = 680\text{ mm}}\;(d &= 620\text{ mm}), \;\; \mathbf{A'_s = 2\text{ No. }6}\;(568\text{ mm}^2), \;\; w_D = 12.0 + 0.30(0.18)(24) = \mathbf{13.30\text{ kN/m}}: \\[4pt]
+                        I_g &= 7\,861\times 10^6\text{ mm}^4, \;\; M_{cr} = \mathbf{65.69\text{ kN}\cdot\text{m}}, \;\; I_{cr} = 2\,742\times 10^6\text{ mm}^4 \; (M_D = 81.44,\; M_{D+L} = 130.44\text{ kN}\cdot\text{m}) \\[4pt]
+                        I_{e,D} &= \mathbf{5\,428\times 10^6\text{ mm}^4}, \;\; I_{e,D+L} = \mathbf{3\,396\times 10^6\text{ mm}^4} \implies \Delta_{i,D} = 3.56\text{ mm},\;\; \Delta_{i,L} = 5.55\text{ mm} \\[6pt]
+                        \lambda_\Delta &= \frac{2.0}{1 + 50(0.00305)} = \mathbf{1.735} \implies \mathbf{\Delta_{\text{después}}} = 1.735\big(3.56 + 0.25(5.55)\big) + 0.75(5.55) = \mathbf{12.74\text{ mm}} \le \mathbf{14.58\text{ mm}}\;\checkmark
                         \end{aligned}$$
                       </div>
 
@@ -2798,7 +2849,7 @@
                             <path d="M 34,36 Q 223,98 412,36" fill="rgba(5,150,105,0.12)" stroke="#059669" stroke-width="2.4"/>
                             <!-- Curva falla h=500 -->
                             <path d="M 34,36 Q 223,172 412,36" fill="none" stroke="#DC2626" stroke-width="2.2"/>
-                            <text x="223" y="68" fill="#065F46" font-size="8.6" font-weight="800" text-anchor="middle">h=680 mm (+ΔwD) + 2#6: Δ ≤ 14.58 mm ✓</text>
+                            <text x="223" y="68" fill="#065F46" font-size="8.6" font-weight="800" text-anchor="middle">h=680 mm (+1.30 kN/m) + 2#6: Δ = 12.74 mm ✓</text>
                             <text x="223" y="92" fill="#0F172A" font-size="8.2" font-weight="800" text-anchor="middle">Límite L/480 = 14.58 mm</text>
                             <text x="223" y="138" fill="#DC2626" font-size="8.6" font-weight="800" text-anchor="middle">h=500 mm inicial: Δ = 34.06 mm ❌</text>
                             <text x="223" y="156" fill="#475569" font-size="8" text-anchor="middle">Deflexión ocurrida después de instalar tabiquería frágil (t = 5 años)</text>
@@ -2806,17 +2857,17 @@
                           <g transform="translate(496, 48)">
                             <rect x="0" y="0" width="270" height="168" rx="6" fill="#ECFDF5" stroke="#86EFAC"/>
                             <text x="135" y="22" fill="#065F46" font-size="9.5" font-weight="800" text-anchor="middle">SÍNTESIS DE RIGIDEZ (Ie)</text>
-                            <text x="14" y="48" fill="#0F172A" font-size="8.3" font-weight="700">• Sección h = 650 mm cumplen CR.9.5</text>
-                            <text x="14" y="68" fill="#0F172A" font-size="8.3" font-weight="700">• I<tspan dy="2" font-size="6.5">e,D</tspan><tspan dy="-2"> sube 3.3× (de 1472 a 4858×10⁶)</tspan></text>
+                            <text x="14" y="48" fill="#0F172A" font-size="8.3" font-weight="700">• Sección h = 680 mm cumple CR.9.5</text>
+                            <text x="14" y="68" fill="#0F172A" font-size="8.3" font-weight="700">• I<tspan dy="2" font-size="6.5">e,D</tspan><tspan dy="-2"> sube 3.3× (de 1472 a 5428×10⁶)</tspan></text>
                             <text x="14" y="88" fill="#0F172A" font-size="8.3" font-weight="700">• A'<tspan dy="2" font-size="6.5">s</tspan><tspan dy="-2"> = 2#6 baja λ</tspan><tspan dy="2" font-size="6.5">Δ</tspan><tspan dy="-2"> a 1.723</tspan></text>
-                            <text x="14" y="108" fill="#0F172A" font-size="8.3" font-weight="700">• Δ<tspan dy="2" font-size="6.5">después</tspan><tspan dy="-2"> = 13.46 ≤ 14.58 mm ✓</tspan></text>
+                            <text x="14" y="108" fill="#0F172A" font-size="8.3" font-weight="700">• Δ<tspan dy="2" font-size="6.5">después</tspan><tspan dy="-2"> = 12.74 ≤ 14.58 mm ✓</tspan></text>
                             <text x="14" y="128" fill="#1D4ED8" font-size="8.3" font-weight="700">• Control total contra fisuras en muros</text>
                             <rect x="14" y="140" width="242" height="18" rx="4" fill="#FFFFFF" stroke="#059669"/>
                             <text x="135" y="152" fill="#065F46" font-family="JetBrains Mono, monospace" font-size="8" font-weight="800" text-anchor="middle">SERVICIABILIDAD CUMPLE C.9.5 ✅</text>
                           </g>
                         </svg>
                         <figcaption class="diagram-caption">
-                          <strong>Figura 7.5b:</strong> Evolución comparativa de deflexiones a 5 años: sección inicial insuficiente ($34.06\text{ mm}$) vs. rediseño conforme con $h = 650\text{ mm}$ y $A'_s = 2\text{ No. }6$ ($13.46\text{ mm} \le L/480$).
+                          <strong>Figura 7.5b:</strong> Evolución comparativa de deflexiones a 5 años: sección inicial insuficiente ($34.06\text{ mm}$) vs. rediseño conforme con $h = 680\text{ mm}$ (peso propio actualizado) y $A'_s = 2\text{ No. }6$ ($12.74\text{ mm} \le L/480$).
                         </figcaption>
                       </figure>
                     </div>
@@ -2835,14 +2886,14 @@
             <div style="display: flex; flex-direction: column; gap: 0.35rem;">
               <div style="display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;">
                 <span class="status-pill status-ok" style="font-weight: 800; font-size: 0.74rem;">EJEMPLO 7.6 • LOSA 2D CON VIGAS (RUTA A)</span>
-                <span style="font-weight: 700; font-size: 0.98rem; color: var(--text-main);">Losa Maciza en Dos Direcciones sobre Vigas Rígidas ($4.80 \times 6.00\text{ m}$, $h = 13\text{ cm}$)</span>
+                <span style="font-weight: 700; font-size: 0.98rem; color: var(--text-main);">Losa Maciza en Dos Direcciones sobre Vigas Rígidas ($4.80 \times 6.00\text{ m}$, $h = 14\text{ cm}$)</span>
               </div>
               <div style="font-size: 0.82rem; color: var(--text-muted); display: flex; gap: 0.85rem; flex-wrap: wrap;">
                 <span>📐 Panel: <strong>la = 4.80 m, lb = 6.00 m (m = 0.80), h = 14 cm (Ec. C.9-13)</strong></span>
-                <span>🧱 Materiales: <strong>f'c = 24 MPa | fy = 420 MPa | wu = 12.18 kN/m²</strong></span>
-                <span>⚡ Momentos: <strong>Dir. A: 16.56⁻ / 12.35⁺ | Dir. B: 10.53⁻ / 7.90⁺ kN·m/m</strong></span>
+                <span>🧱 Materiales: <strong>f'c = 24 MPa | fy = 420 MPa | wu = 12.47 kN/m²</strong></span>
+                <span>⚡ Momentos: <strong>Dir. A: 16.95⁻ / 12.64⁺ | Dir. B: 10.78⁻ / 8.08⁺ kN·m/m</strong></span>
                 <span>🔩 Parrillas: <strong>Dir. A: No.4 @ 25 / No.3 @ 20 | Dir. B: No.3 @ 22 / @ 25 cm</strong></span>
-                <span>✅ Esquinas y Corte: <strong>Malla torsión C.13.3.6 | Vu = 20.7 ≤ φVc = 64.7 kN/m</strong></span>
+                <span>✅ Esquinas y Corte: <strong>Malla torsión C.13.3.6 | Vu = 21.2 ≤ φVc = 71.0 kN/m</strong></span>
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0;">
@@ -2930,7 +2981,7 @@
                       <div class="math-formula">
                         $$\begin{aligned}
                         \frac{l_b}{l_a} &= \frac{6.00}{4.80} = \mathbf{1.25} &lt; 2.0\;\;(\text{Bidireccional } \checkmark), \qquad m = \frac{4.80}{6.00} = \mathbf{0.80} \\[4pt]
-                        P &= 2(4.80 + 6.00) = \mathbf{21.60\text{ m}} \implies h_{\min} = \max\left(\frac{21\,600}{180},\;90\right) = \mathbf{120\text{ mm}} \implies \text{Adopta } \mathbf{h = 130\text{ mm}}\;(13\text{ cm})
+                        \text{NSR-10 Ec. C.9-13 (}\beta=1.25\text{):}\quad h_{\min} &= \frac{6\,000\,(0.8 + 420/1400)}{36 + 9(1.25)} = \mathbf{139.7\text{ mm}} \;\left(\ge \frac{P}{180} = 120\text{ mm}\right) \implies \text{Adopta } \mathbf{h = 140\text{ mm}}\;(14\text{ cm})
                         \end{aligned}$$
                       </div>
                     </div>
@@ -2949,13 +3000,13 @@
                   <div class="calc-step-body">
                     <div class="math-card">
                       <div class="math-card-header">
-                        <span class="math-card-title">Peso Propio ($h = 0.13\text{ m}$) + Acabados + Muros</span>
+                        <span class="math-card-title">Peso Propio ($h = 0.14\text{ m}$) + Acabados + Muros</span>
                         <span class="norm-pill">NSR-10 Título B</span>
                       </div>
                       <div class="math-formula">
                         $$\begin{aligned}
-                        D &= 0.13(24) + 2.20 + 1.50 = 3.12 + 3.70 = \mathbf{6.82\text{ kN/m}^2} \\[4pt]
-                        w_u &= 1.2(6.82) + 1.6(2.50) = 8.184 + 4.000 = \mathbf{12.18\text{ kN/m}^2}
+                        D &= 0.14(24) + 2.20 + 1.50 = 3.36 + 3.70 = \mathbf{7.06\text{ kN/m}^2} \\[4pt]
+                        w_u &= 1.2(7.06) + 1.6(2.50) = 8.472 + 4.000 = \mathbf{12.47\text{ kN/m}^2}
                         \end{aligned}$$
                       </div>
                     </div>
@@ -2979,8 +3030,8 @@
                       </div>
                       <div class="math-formula">
                         $$\begin{aligned}
-                        \text{Dir. Corta }(l_a = 4.80\text{ m}): \quad & M_{a,\text{neg}} = 0.059(12.18)(4.80)^2 = \mathbf{16.56\text{ kN}\cdot\text{m/m}}, \quad M_{a,\text{pos}} = 0.044(12.18)(4.80)^2 = \mathbf{12.35\text{ kN}\cdot\text{m/m}} \\[6pt]
-                        \text{Dir. Larga }(l_b = 6.00\text{ m}): \quad & M_{b,\text{neg}} = 0.024(12.18)(6.00)^2 = \mathbf{10.53\text{ kN}\cdot\text{m/m}}, \quad M_{b,\text{pos}} = 0.018(12.18)(6.00)^2 = \mathbf{7.90\text{ kN}\cdot\text{m/m}}
+                        \text{Dir. Corta }(l_a = 4.80\text{ m}): \quad & M_{a,\text{neg}} = 0.059(12.47)(4.80)^2 = \mathbf{16.95\text{ kN}\cdot\text{m/m}}, \quad M_{a,\text{pos}} = 0.044(12.47)(4.80)^2 = \mathbf{12.64\text{ kN}\cdot\text{m/m}} \\[6pt]
+                        \text{Dir. Larga }(l_b = 6.00\text{ m}): \quad & M_{b,\text{neg}} = 0.024(12.47)(6.00)^2 = \mathbf{10.78\text{ kN}\cdot\text{m/m}}, \quad M_{b,\text{pos}} = 0.018(12.47)(6.00)^2 = \mathbf{8.08\text{ kN}\cdot\text{m/m}}
                         \end{aligned}$$
                       </div>
                     </div>
@@ -3004,13 +3055,13 @@
                       </div>
                       <div class="math-formula">
                         $$\begin{aligned}
-                        d_a &= 130 - 20 - \frac{12.7}{2} = \mathbf{103.7\text{ mm}}, \qquad d_b = 103.7 - 12.7 = \mathbf{91.0\text{ mm}}, \qquad A_{s,\min} = 0.0018(1000)(130) = \mathbf{234\text{ mm}^2/\text{m}} \\[6pt]
-                        \text{Dir. A Neg.: } A_s &= \mathbf{442\text{ mm}^2/\text{m}} \implies \mathbf{\text{No. }4\text{ @ }0.25\text{ m}}\;(516\text{ mm}^2/\text{m}), \qquad \text{Dir. A Pos.: } A_s = \mathbf{326\text{ mm}^2/\text{m}} \implies \mathbf{\text{No. }3\text{ @ }0.20\text{ m}}\;(355\text{ mm}^2/\text{m}) \\[4pt]
-                        \text{Dir. B Neg.: } A_s &= \mathbf{318\text{ mm}^2/\text{m}} \implies \mathbf{\text{No. }3\text{ @ }0.22\text{ m}}\;(323\text{ mm}^2/\text{m}), \qquad \text{Dir. B Pos.: } A_s = \mathbf{236\text{ mm}^2/\text{m}} \implies \mathbf{\text{No. }3\text{ @ }0.25\text{ m}}\;(284\text{ mm}^2/\text{m})
+                        d_a &= 140 - 20 - \frac{12.7}{2} = \mathbf{113.7\text{ mm}}, \qquad d_b = 113.7 - 12.7 = \mathbf{101.0\text{ mm}}, \qquad A_{s,\min} = 0.0018(1000)(140) = \mathbf{252\text{ mm}^2/\text{m}} \\[6pt]
+                        \text{Dir. A Neg.: } A_s &= \mathbf{410\text{ mm}^2/\text{m}} \implies \mathbf{\text{No. }4\text{ @ }0.25\text{ m}}\;(516\text{ mm}^2/\text{m}), \qquad \text{Dir. A Pos.: } A_s = \mathbf{303\text{ mm}^2/\text{m}} \implies \mathbf{\text{No. }3\text{ @ }0.20\text{ m}}\;(355\text{ mm}^2/\text{m}) \\[4pt]
+                        \text{Dir. B Neg.: } A_s &= \mathbf{291\text{ mm}^2/\text{m}} \implies \mathbf{\text{No. }3\text{ @ }0.22\text{ m}}\;(323\text{ mm}^2/\text{m}), \qquad \text{Dir. B Pos.: } A_{s,\min} = \mathbf{252\text{ mm}^2/\text{m}} \implies \mathbf{\text{No. }3\text{ @ }0.25\text{ m}}\;(284\text{ mm}^2/\text{m})
                         \end{aligned}$$
                       </div>
                       <div class="math-vars">
-                        <div><strong>Espaciamiento máximo:</strong> $s_{\max} = \min(2h,\;450) = \mathbf{260\text{ mm}}$; todas las separaciones son $\le 25\text{ cm}\;\checkmark$.</div>
+                        <div><strong>Espaciamiento máximo:</strong> $s_{\max} = \min(2h,\;450) = \mathbf{280\text{ mm}}$; todas las separaciones son $\le 25\text{ cm}\;\checkmark$.</div>
                       </div>
                     </div>
                   </div>
@@ -3033,8 +3084,8 @@
                       </div>
                       <div class="math-formula">
                         $$\begin{aligned}
-                        V_u &\approx 0.50\,w_u\,l_a\,\frac{l_b^4}{l_a^4 + l_b^4} = 0.50(12.18)(4.80)(0.709) = \mathbf{20.7\text{ kN/m}} \\[4pt]
-                        \phi V_c &= 0.75(0.17)\sqrt{24}\,(1000)(103.7)\times 10^{-3} = \mathbf{64.7\text{ kN/m}} \ge 20.7\text{ kN/m}\;\checkmark
+                        V_u &\approx 0.50\,w_u\,l_a\,\frac{l_b^4}{l_a^4 + l_b^4} = 0.50(12.47)(4.80)(0.709) = \mathbf{21.2\text{ kN/m}} \\[4pt]
+                        \phi V_c &= 0.75(0.17)\sqrt{24}\,(1000)(113.7)\times 10^{-3} = \mathbf{71.0\text{ kN/m}} \ge 21.2\text{ kN/m}\;\checkmark
                         \end{aligned}$$
                       </div>
                       <div class="math-vars">
@@ -3045,7 +3096,7 @@
                       <figure class="diagram-figure" style="max-width: 800px; margin: 1.25rem auto;">
                         <svg class="diagram-svg" viewBox="0 0 800 245" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="background: #FFFFFF; border-radius: 10px; border: 1px solid #CBD5E1; font-family: Inter, sans-serif;">
                           <rect x="14" y="12" width="772" height="221" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
-                          <text x="400" y="31" fill="#065F46" font-size="11" font-weight="800" text-anchor="middle">EJEMPLO 7.6: PARRILLAS ORTOGONALES RESUELTAS (h = 13 cm)</text>
+                          <text x="400" y="31" fill="#065F46" font-size="11" font-weight="800" text-anchor="middle">EJEMPLO 7.6: PARRILLAS ORTOGONALES RESUELTAS (h = 14 cm)</text>
                           <g transform="translate(36, 48)">
                             <rect x="0" y="0" width="445" height="168" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
                             <rect x="64" y="24" width="316" height="118" fill="rgba(5,150,105,0.06)" stroke="#334155" stroke-width="5"/>
@@ -3057,7 +3108,7 @@
                             <line x1="70" y1="104" x2="374" y2="104" stroke="#2563EB" stroke-width="1.8"/>
                             <!-- Esquina torsional ejemplo -->
                             <rect x="64" y="24" width="42" height="32" fill="rgba(217,119,6,0.22)" stroke="#D97706" stroke-dasharray="3,2"/>
-                            <text x="222" y="88" fill="#0F172A" font-size="8.6" font-weight="800" text-anchor="middle">Dir. A (capa ext. d=104 mm) | Dir. B (d=91 mm)</text>
+                            <text x="222" y="88" fill="#0F172A" font-size="8.6" font-weight="800" text-anchor="middle">Dir. A (capa ext. d=114 mm) | Dir. B (d=101 mm)</text>
                             <text x="222" y="158" fill="#B45309" font-size="8.2" font-weight="700" text-anchor="middle">Malla esquina 1.0 × 1.0 m (C.13.3.6) si el panel es de borde</text>
                           </g>
                           <g transform="translate(496, 48)">
@@ -3067,7 +3118,7 @@
                             <text x="14" y="68" fill="#DC2626" font-size="8.3" font-weight="800">• Dir. A Pos.: No. 3 @ 20 cm (355 mm²/m)</text>
                             <text x="14" y="88" fill="#1D4ED8" font-size="8.3" font-weight="800">• Dir. B Neg.: No. 3 @ 22 cm (323 mm²/m)</text>
                             <text x="14" y="108" fill="#1D4ED8" font-size="8.3" font-weight="800">• Dir. B Pos.: No. 3 @ 25 cm (284 mm²/m)</text>
-                            <text x="14" y="128" fill="#065F46" font-size="8.3" font-weight="700">• s<tspan dy="2" font-size="6.5">máx</tspan><tspan dy="-2"> = 26 cm | V</tspan><tspan dy="2" font-size="6.5">u</tspan><tspan dy="-2"> = 20.7 ≤ 64.7 kN/m ✓</tspan></text>
+                            <text x="14" y="128" fill="#065F46" font-size="8.3" font-weight="700">• s<tspan dy="2" font-size="6.5">máx</tspan><tspan dy="-2"> = 28 cm | V</tspan><tspan dy="2" font-size="6.5">u</tspan><tspan dy="-2"> = 21.2 ≤ 71.0 kN/m ✓</tspan></text>
                             <rect x="14" y="140" width="242" height="18" rx="4" fill="#FFFFFF" stroke="#059669"/>
                             <text x="135" y="152" fill="#065F46" font-family="JetBrains Mono, monospace" font-size="8" font-weight="800" text-anchor="middle">LOSA 2D CONFORME ✅</text>
                           </g>
@@ -3098,7 +3149,7 @@
                 <span>📐 Columna: <strong>45×45 cm | Placa h = 22 cm (d = 19 cm)</strong></span>
                 <span>🧱 Demanda: <strong>Vu = 780.0 kN | Sin refuerzo: φVc = 637.0 kN ❌</strong></span>
                 <span>⚡ Opción A (Ábaco): <strong>2.50×2.50 m, h = 32 cm | φVc1 = 1124.2 kN ✓</strong></span>
-                <span>🔩 Opción B (Studs): <strong>8 rieles × 7 pernos φ 1/2" @ 10 cm | φVc,ext = 800.0 kN ✓</strong></span>
+                <span>🔩 Opción B (Studs): <strong>12 rieles (3/cara) × 7 pernos φ 1/2" @ 10 cm | φVc,ext = 800.0 kN ✓</strong></span>
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0;">
@@ -3270,7 +3321,7 @@
                         \phi V_s &= V_u - \phi V_c = 780.0 - 482.6 = \mathbf{297.4\text{ kN}} \implies V_s = \frac{297.4}{0.75} = \mathbf{396.6\text{ kN}} \\[6pt]
                         s_{\max} &= 0.75\,d = 0.75(190) = 142.5\text{ mm} \implies \text{Adopta } s_0 = 90\text{ mm}\;(\le 0.5d),\;\; \mathbf{s = 100\text{ mm}} \\[4pt]
                         A_v &= \frac{V_s\,s}{f_y\,d} = \frac{396\,600\text{ N} \times 100\text{ mm}}{420\text{ MPa} \times 190\text{ mm}} = \mathbf{496.9\text{ mm}^2\text{ por periferia}} \\[4pt]
-                        &\implies \textbf{8 rieles radiales con pernos }\mathbf{\phi 1/2"}\;\big(A_{v,\text{prov}} = 8 \times 127 = 1\,016\text{ mm}^2 \ge 496.9\text{ mm}^2\;\checkmark\big)
+                        &\implies \text{Separación transversal entre rieles } g \le 2d = \mathbf{380\text{ mm}}\;\text{(C.11.11.5.2)} \implies \textbf{12 rieles radiales (3 por cara) con }\mathbf{\phi 1/2"}\;\big(g \approx 185\text{ mm} \le 380\text{ mm},\; A_{v,\text{prov}} = 12 \times 127 = 1\,524\text{ mm}^2 \ge 496.9\text{ mm}^2\;\checkmark\big)
                         \end{aligned}$$
                       </div>
                     </div>
@@ -3320,7 +3371,7 @@
                           <!-- Opción B -->
                           <g transform="translate(408, 48)">
                             <rect x="0" y="0" width="356" height="168" rx="6" fill="#ECFDF5" stroke="#86EFAC"/>
-                            <text x="178" y="18" fill="#065F46" font-size="9.5" font-weight="800" text-anchor="middle">OPCIÓN B: STUD RAILS (8 Rieles × 7 Pernos φ 1/2")</text>
+                            <text x="178" y="18" fill="#065F46" font-size="9.5" font-weight="800" text-anchor="middle">OPCIÓN B: STUD RAILS (12 Rieles × 7 Pernos φ 1/2", g ≤ 2d)</text>
                             <rect x="28" y="36" width="300" height="34" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.6"/>
                             <rect x="148" y="70" width="60" height="68" fill="#CBD5E1" stroke="#334155" stroke-width="1.5"/>
                             <g stroke="#059669" fill="#059669">
@@ -3337,7 +3388,7 @@
                           </g>
                         </svg>
                         <figcaption class="diagram-caption">
-                          <strong>Figura 7.7b:</strong> Comparativa final de refuerzo contra punzonamiento ($V_u = 780\text{ kN}$): Opción A con ábaco descolgado ($32\text{ cm}$) y Opción B con $8$ rieles de $7$ pernos $\phi 1/2"\text{ @ }10\text{ cm}$ en cielo raso plano.
+                          <strong>Figura 7.7b:</strong> Comparativa final de refuerzo contra punzonamiento ($V_u = 780\text{ kN}$): Opción A con ábaco descolgado ($32\text{ cm}$) y Opción B con $12$ rieles (3/cara, $g \le 2d = 380\text{ mm}$) de $7$ pernos $\phi 1/2"\text{ @ }10\text{ cm}$ en cielo raso plano.
                         </figcaption>
                       </figure>
                     </div>
@@ -3349,27 +3400,11 @@
         </div>
       </section>
 
-      <!-- TARJETA DE NAVEGACIÓN INFERIOR -->
-      <div class="tech-card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-        <div>
-          <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
-            Continúa tu ruta de aprendizaje
-          </div>
-          <div style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin-top: 0.2rem;">
-            Siguiente: Módulo 07 — Cimentaciones Superficiales (Zapatas, Vigas de Amarre y de Enlace)
-          </div>
-        </div>
-        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-          <a href="modulo-05-columnas.html" class="btn-control" style="background: var(--bg-subtle); color: var(--text-main); border-color: var(--border-strong);">← Volver al Módulo 05</a>
-          <a href="modulo-07-cimentaciones.html" class="btn-primary">Ir al Módulo 07 →</a>
-        </div>
-      </div>
-    
       <!-- BIBLIOGRAFÍA DE REFERENCIA DEL MÓDULO (UBICADA AL CIERRE) -->
       <section class="lesson-section" id="sec-bibliografia-mod6">
         <div class="section-header">
           <div class="section-tag-row">
-            <span class="section-num">00 • Respaldo Académico y Normativo</span>
+            <span class="section-num">REF • Respaldo Académico y Normativo</span>
           </div>
           <h2 class="section-title">Textos de Referencia y Fundamentos del Módulo 6</h2>
           <p class="section-lead">
@@ -3404,6 +3439,22 @@
           </div>
         </div>
       </section>
+
+      <!-- TARJETA DE NAVEGACIÓN INFERIOR -->
+      <div class="tech-card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+            Continúa tu ruta de aprendizaje
+          </div>
+          <div style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin-top: 0.2rem;">
+            Siguiente: Módulo 07 — Cimentaciones Superficiales (Zapatas, Vigas de Amarre y de Enlace)
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <a href="modulo-05-columnas.html" class="btn-control" style="background: var(--bg-subtle); color: var(--text-main); border-color: var(--border-strong);">← Volver al Módulo 05</a>
+          <a href="modulo-07-cimentaciones.html" class="btn-primary">Ir al Módulo 07 →</a>
+        </div>
+      </div>
     </main>
   </div>
 
@@ -3814,7 +3865,7 @@
   </div>
 
   <!-- Scripts Globales y Simulador del Módulo 06 -->
-  <script src="../assets/js/core.js?v=20261129"></script>
-  <script src="../assets/js/sim-modulo-06.js?v=20261129"></script>
+  <script src="../assets/js/core.js?v=20261216"></script>
+  <script src="../assets/js/sim-modulo-06.js?v=20261216"></script>
 </body>
 </html>

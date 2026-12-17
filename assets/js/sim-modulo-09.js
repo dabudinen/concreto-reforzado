@@ -145,17 +145,40 @@ function updateSim91() {
   // En sismo hacia la derecha: nudo tiene viga izquierda con M_pos y viga derecha con M_neg
   const sum_Mnb = Mn_neg + Mn_pos;
 
-  // 2. Capacidad a flexión de columnas (Mn_col) estimada con carga axial Pu
-  // Para estimar Mn de columna con refuerzo simétrico y axial Pu:
-  // d_c aprox = hc - 50 mm
-  const d_col = hc - 50;
+  // 2. Capacidad nominal a flexión de columna (Mn_c) por interacción rectangular P-M real (compatibilidad de deformaciones)
+  const dp_col = 50.0; // mm al centroide de barra
+  const d_col = hc - dp_col;
   const Ag_col = bc * hc;
-  const rho_col = Ast_col / Ag_col;
-  // Fórmula aproximada de capacidad de columna con flexión y axial moderado:
-  // Mn_c aprox = 0.40 * Ast * fy * (hc - 2*cover) + 0.15 * Pu * hc
-  const arm_c = (hc - 2 * 50) * 1e-3; // m
-  const Mn_c_approx = (0.50 * Ast_col * fy * arm_c * 1e-3) + (0.12 * Pu_col * hc * 1e-3);
-  const sum_Mnc = 2 * Mn_c_approx; // Columna superior e inferior
+  const beta1_col = fc <= 28.0 ? 0.85 : Math.max(0.65, 0.85 - 0.05 * (fc - 28.0) / 7.0);
+  const As_top_col = 0.375 * Ast_col;
+  const As_mid_col = 0.250 * Ast_col;
+  const As_bot_col = 0.375 * Ast_col;
+  const clampFs = (eps) => Math.max(-fy, Math.min(fy, 200000.0 * eps));
+  const evalColPM = (cMm) => {
+    const aMm = Math.min(hc, Math.max(0.0, beta1_col * cMm));
+    const Cc = 0.85 * fc * bc * aMm;
+    const fTop = clampFs(0.003 * (cMm - dp_col) / Math.max(cMm, 1e-4));
+    const fMid = clampFs(0.003 * (cMm - hc / 2.0) / Math.max(cMm, 1e-4));
+    const fBot = clampFs(0.003 * (d_col - cMm) / Math.max(cMm, 1e-4)); // + tracción
+    const Ftop = As_top_col * fTop - (aMm >= dp_col ? 0.85 * fc * As_top_col : 0.0);
+    const Fmid = As_mid_col * fMid - (aMm >= hc / 2.0 ? 0.85 * fc * As_mid_col : 0.0);
+    const Fbot = As_bot_col * fBot + (aMm >= d_col ? 0.85 * fc * As_bot_col : 0.0);
+    const Pn_kN = (Cc + Ftop + Fmid - Fbot) * 1e-3;
+    const Mn_kNm = (Cc * (hc / 2.0 - aMm / 2.0) + Ftop * (hc / 2.0 - dp_col) + Fbot * (d_col - hc / 2.0)) * 1e-6;
+    return { Pn: Pn_kN, Mn: Math.max(0.0, Mn_kNm) };
+  };
+  const P0_col_kN = (0.85 * fc * (Ag_col - Ast_col) + fy * Ast_col) * 1e-3;
+  let Mn_c_real = 0.0;
+  if (Pu_col < P0_col_kN) {
+    let cLow = 1.0, cHigh = hc * 3.0;
+    for (let it = 0; it < 36; it++) {
+      const cMid = 0.5 * (cLow + cHigh);
+      if (evalColPM(cMid).Pn > Pu_col) cHigh = cMid;
+      else cLow = cMid;
+    }
+    Mn_c_real = evalColPM(0.5 * (cLow + cHigh)).Mn;
+  }
+  const sum_Mnc = 2.0 * Mn_c_real; // Columna superior e inferior
 
   // Relación Columna Fuerte - Viga Débil
   const ratio_cfvd = sum_Mnc / Math.max(sum_Mnb, 1);
@@ -180,19 +203,15 @@ function updateSim91() {
   const phi_shear = 0.75;
   const Vs_req = Math.max(0, (Ve / phi_shear) - Vc_beam);
 
-  // 5. Espaciamientos de confinamiento sísmico en vigas
+  // 5. Espaciamientos de confinamiento sísmico en vigas (NSR-10 C.21.5.3.2 y C.21.3.4.2) y demanda por cortante
   // Zona confinada = 2h desde la cara del apoyo
   const L_conf_viga = (2 * h_beam) / 1000; // m
   const d_db_min = Math.min(barTop.diam, barBot.diam);
-  let s_max_conf = 0;
-  if (level === 'DES') {
-    // DES: s <= min(d/4, 6*db_min, 150 mm)
-    s_max_conf = Math.min(d_beam / 4, 6 * d_db_min, 150);
-  } else {
-    // DMO: s <= min(d/4, 8*db_min, 24*d_estribo, 300 mm)
-    s_max_conf = Math.min(d_beam / 4, 8 * d_db_min, 24 * 9.5, 300);
-  }
-  s_max_conf = Math.floor(s_max_conf / 10) * 10; // Redondear hacia abajo a múltiplo de 10mm
+  const s_norm_geom = Math.min(d_beam / 4, 8 * d_db_min, 24 * 9.5, 300); // NSR-10 C.21.5.3.2 (DES) / C.21.3.4.2 (DMO)
+  const Av_hoop_2r = 2 * 71.0; // Estribo No. 3 de 2 ramas (142 mm²)
+  const s_req_shear = Vs_req > 0.1 ? (Av_hoop_2r * fy * d_beam) / (Vs_req * 1000.0) : 999.0;
+  let s_max_conf = Math.floor(Math.min(s_norm_geom, s_req_shear) / 10) * 10;
+  s_max_conf = Math.max(40, s_max_conf);
 
   // Espaciamiento en columnas en zona lo:
   // lo = max(hc, H_col/6, 450 mm en DMO, 500 mm en DES)
@@ -222,7 +241,7 @@ function updateSim91() {
   setTxt('res91-ve', `${Ve.toFixed(1)} kN (Sway: ${V_sway.toFixed(1)} + Grav: ${V_grav.toFixed(1)})`);
   setTxt('res91-vc-status', is_Vc_zero ? '0.0 kN (Vc = 0 por rótula sísmica DES)' : `${Vc_beam.toFixed(1)} kN (Vc activo)`);
   setTxt('res91-vs-req', `${Vs_req.toFixed(1)} kN`);
-  setTxt('res91-s-beam', `s ≤ ${s_max_conf} mm (en L = ${(L_conf_viga * 100).toFixed(0)} cm)`);
+  setTxt('res91-s-beam', `s ≤ ${s_max_conf} mm [geom ${Math.floor(s_norm_geom)} mm | corte ${Vs_req > 0.1 ? Math.floor(s_req_shear) : '∞'} mm] en 2h = ${(L_conf_viga * 100).toFixed(0)} cm`);
   setTxt('res91-s-col', `s ≤ ${s_max_col} mm (en lo = ${(lo_col / 10).toFixed(0)} cm)`);
 
   // Dibujar Canvas 9.1
@@ -434,12 +453,18 @@ function updateSim92() {
 
   const Vcol = parseFloat(document.getElementById('sim92-vcol')?.value || '120'); // kN (cortante en columna)
 
-  // 1. Factor de confinamiento gamma (NSR-10 C.21.7.4.1)
+  // 1. Factor de confinamiento gamma (NSR-10 C.21.7.4.1: exige bb >= 0.75 * bc en 4 caras)
   let gamma = 1.0;
   let nodeDesc = '';
+  const widthConfOk = bb >= 0.75 * bc - 1e-6;
   if (nodeType === 'int4') {
-    gamma = 1.7; // Confinado en 4 caras por vigas con b >= 0.75 bc
-    nodeDesc = 'Nudo Interior confinado en 4 caras (γ = 1.7)';
+    if (widthConfOk) {
+      gamma = 1.7; // Confinado en 4 caras por vigas con b >= 0.75 bc
+      nodeDesc = 'Nudo Interior confinado en 4 caras, bb ≥ 0.75 bc (γ = 1.7)';
+    } else {
+      gamma = 1.2;
+      nodeDesc = `4 caras pero bb (${bb}mm) < 0.75·bc (${(0.75*bc).toFixed(0)}mm) → degrada a γ = 1.2`;
+    }
   } else if (nodeType === 'int2') {
     gamma = 1.2; // Confinado en 3 caras o en 2 caras opuestas
     nodeDesc = 'Nudo Interior confinado en 2 caras opuestas (γ = 1.2)';
@@ -450,6 +475,11 @@ function updateSim92() {
     gamma = 1.0; // Nudo de Esquina u otros
     nodeDesc = 'Nudo de Esquina (γ = 1.0)';
   }
+
+  // Verificación de adherencia en el nudo (NSR-10 C.21.7.2.3: hc >= 20 * db_max)
+  const dbMaxJoint = Math.max(barTop.diam, barBot.diam);
+  const hcMinBond = 20.0 * dbMaxJoint;
+  const bondOk = hc >= hcMinBond - 1e-6;
 
   // 2. Ancho efectivo del nudo bj (NSR-10 C.21.7.4.2)
   // bj no debe exceder el menor de:
@@ -486,18 +516,17 @@ function updateSim92() {
   const dc_ratio = Vjh / Math.max(phi_Vn, 1);
   const node_ok = Vjh <= phi_Vn;
 
-  // 5. Refuerzo transversal de confinamiento en el nudo Ash (NSR-10 C.21.7.2)
-  // Se requiere al menos la armadura de confinamiento de la columna:
-  // Ash >= 0.3 * (s * bc * fc / fyt) * (Ag / Ach - 1)
-  // Ach con recubrimiento 40mm a estribos
-  const s_nudo = 100; // mm
+  // 5. Refuerzo transversal de confinamiento en el nudo Ash (NSR-10 C.21.7.3.1 y reducción 50% C.21.7.3.2)
+  const isFourFacesConfined = (nodeType === 'int4') && widthConfOk;
+  const s_nudo = isFourFacesConfined ? 150 : 100; // C.21.7.3.2 permite s <= 150 mm cuando está confinado en 4 caras
   const b_core = bc - 2 * 40;
   const h_core = hc - 2 * 40;
   const Ach = b_core * h_core;
   const Ag = bc * hc;
   const Ash_req1 = 0.3 * ((s_nudo * b_core * fc) / fy) * (Ag / Ach - 1);
   const Ash_req2 = 0.09 * ((s_nudo * b_core * fc) / fy);
-  const Ash_req = Math.max(Ash_req1, Ash_req2);
+  const Ash_base = Math.max(Ash_req1, Ash_req2);
+  const Ash_req = isFourFacesConfined ? 0.50 * Ash_base : Ash_base;
 
   // Actualizar DOM
   const setTxt = (id, val) => {
@@ -506,13 +535,13 @@ function updateSim92() {
   };
 
   setTxt('res92-gamma', `γ = ${gamma.toFixed(1)} (${nodeDesc})`);
-  setTxt('res92-bj-aj', `bj = ${bj.toFixed(0)} mm | Aj = ${Aj.toFixed(0)} cm²`);
+  setTxt('res92-bj-aj', `bj = ${bj.toFixed(0)} mm | Aj = ${Aj.toFixed(0)} cm² | Adh. C.21.7.2.3: hc=${hc} ${bondOk ? '≥' : '<'} 20db=${hcMinBond.toFixed(0)} mm`);
   setTxt('res92-t1', `${T1.toFixed(1)} kN (1.25·As·fy)`);
   setTxt('res92-c2', `${C2.toFixed(1)} kN`);
   setTxt('res92-vjh', `${Vjh.toFixed(1)} kN (T1 + C2 - Vcol)`);
   setTxt('res92-phivn', `${phi_Vn.toFixed(1)} kN (Vn = ${Vn.toFixed(1)} kN, φ = 0.85)`);
-  setTxt('res92-dc', `${dc_ratio.toFixed(2)} ${node_ok ? '✓ CUMPLE (Vjh ≤ φVn)' : '✗ FALLA POR CORTANTE EN NUDO'}`);
-  setTxt('res92-ash', `${Ash_req.toFixed(0)} mm² (cada ${s_nudo} mm de altura de nudo)`);
+  setTxt('res92-dc', `${dc_ratio.toFixed(2)} ${node_ok && bondOk ? '✓ CUMPLE (Vjh ≤ φVn y hc ≥ 20db)' : (!node_ok ? '✗ FALLA POR CORTANTE EN NUDO' : '✗ FALLA ADHERENCIA hc < 20db')}`);
+  setTxt('res92-ash', `${Ash_req.toFixed(0)} mm² c/${s_nudo} mm${isFourFacesConfined ? ' (reducción 50% C.21.7.3.2)' : ''}`);
 
   // Dibujar Canvas 9.2
   drawSim92Canvas({
@@ -628,6 +657,17 @@ function drawSim92Canvas(data) {
   ctx.stroke();
   ctx.fillText(`T1 = ${Math.round(data.T1)} kN`, cx1 - colW / 2 - 50, cy1 - beamH / 2 + 6);
 
+  // C2: Compresión en barra inferior derecha (cuando hay viga opuesta)
+  if (data.C2 > 0.1) {
+    ctx.strokeStyle = pal.forceCompression;
+    ctx.fillStyle = pal.forceCompression;
+    ctx.beginPath();
+    ctx.moveTo(cx1 + colW / 2 + 45, cy1 - beamH / 2 + 10);
+    ctx.lineTo(cx1 + colW / 2, cy1 - beamH / 2 + 10);
+    ctx.stroke();
+    ctx.fillText(`C2 = ${Math.round(data.C2)} kN`, cx1 + colW / 2 + 8, cy1 - beamH / 2 + 6);
+  }
+
   // Vcol: Cortante en columna superior
   ctx.strokeStyle = pal.forceShear;
   ctx.fillStyle = pal.forceShear;
@@ -670,12 +710,20 @@ function drawSim92Canvas(data) {
   ctx.fillRect(cx2 - colSize_px / 2, cy2 - colSize_px / 2, colSize_px, colSize_px);
   ctx.strokeRect(cx2 - colSize_px / 2, cy2 - colSize_px / 2, colSize_px, colSize_px);
 
-  // Viga principal atravesando en vertical
+  // Viga principal atravesando en vertical y vigas transversales según tipo de nudo
   ctx.fillStyle = pal.beamFill;
   ctx.strokeStyle = pal.beamStroke;
   ctx.lineWidth = 1.8;
-  ctx.fillRect(cx2 - beamW_px / 2, cy2 - colSize_px / 2 - 35, beamW_px, colSize_px + 70);
-  ctx.strokeRect(cx2 - beamW_px / 2, cy2 - colSize_px / 2 - 35, beamW_px, colSize_px + 70);
+  const beamSpanV_len = (data.nodeType === 'int4' || data.nodeType === 'int2') ? colSize_px + 70 : colSize_px / 2 + 35;
+  ctx.fillRect(cx2 - beamW_px / 2, cy2 - colSize_px / 2 - 35, beamW_px, beamSpanV_len);
+  ctx.strokeRect(cx2 - beamW_px / 2, cy2 - colSize_px / 2 - 35, beamW_px, beamSpanV_len);
+  if (data.nodeType === 'int4') {
+    ctx.fillRect(cx2 - colSize_px / 2 - 35, cy2 - beamW_px / 2, colSize_px + 70, beamW_px);
+    ctx.strokeRect(cx2 - colSize_px / 2 - 35, cy2 - beamW_px / 2, colSize_px + 70, beamW_px);
+  } else if (data.nodeType === 'ext') {
+    ctx.fillRect(cx2 - colSize_px / 2 - 35, cy2 - beamW_px / 2, colSize_px + 70, beamW_px);
+    ctx.strokeRect(cx2 - colSize_px / 2 - 35, cy2 - beamW_px / 2, colSize_px + 70, beamW_px);
+  }
 
   // Ancho efectivo bj sombreado
   ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';

@@ -206,9 +206,9 @@
 
       statusEl.textContent = cumpleLRFD
 
-        ? `CUMPLE (ϕSn ≥ γQn)`
+        ? `CUMPLE (ϕS̄ ≥ γQ̄)`
 
-        : `NO CUMPLE (ϕSn < γQn)`;
+        : `NO CUMPLE (ϕS̄ < γQ̄)`;
 
       statusEl.style.setProperty('color', cumpleLRFD ? '#16A34A' : '#E11D48', 'important');
 

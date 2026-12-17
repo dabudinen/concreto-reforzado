@@ -108,6 +108,79 @@ function evalRectColumnAtC(cMm, params) {
   };
 }
 
+function evalCircColumnAtC(cMm, params) {
+  const { hMm: DMm, dpMm, AsMm2, AsPrimeMm2, AsMidMm2, fc, fy, Es, beta1, phiComp } = params;
+  const ecu = 0.003;
+  const ey = fy / Es;
+  const R = DMm / 2.0;
+  const Rs = Math.max(10.0, R - dpMm);
+  const aMm = Math.min(DMm, Math.max(0.0, beta1 * cMm));
+
+  // Integración numérica de concreto por 50 franjas horizontales sobre la circunferencia de diámetro D
+  const nStrips = 50;
+  const dy = DMm / nStrips;
+  let Cc = 0.0;
+  let Mc_center = 0.0; // momento respecto al centro geométrico y = R
+  for (let i = 0; i < nStrips; i++) {
+    const y = (i + 0.5) * dy;
+    if (y <= aMm) {
+      const dist = y - R;
+      const halfChord = Math.sqrt(Math.max(0.0, R * R - dist * dist));
+      const dA = 2.0 * halfChord * dy;
+      const dC = 0.85 * fc * dA;
+      Cc += dC;
+      Mc_center += dC * (R - y);
+    }
+  }
+
+  // Distribución circular realista en 8 posiciones perimetrales (anillo de radio Rs)
+  const AstMm2 = AsPrimeMm2 + AsMidMm2 + AsMm2;
+  const barArea = AstMm2 / 8.0;
+  let FsteelNet = 0.0;
+  let MsteelCenter = 0.0;
+  let maxEt = -0.05;
+  let minEpsComp = -0.05;
+
+  for (let k = 0; k < 8; k++) {
+    const theta = ((k + 0.5) * 2.0 * Math.PI) / 8.0; // simétrico respecto al eje de flexión
+    const yBar = R - Rs * Math.cos(theta); // desde fibra extrema superior comprimida (y=0)
+    const epsComp = cMm > 1e-4 ? ((cMm - yBar) / cMm) * ecu : -0.05; // + compresión
+    const epsTens = -epsComp; // + tracción
+    if (epsTens > maxEt) maxEt = epsTens;
+    if (epsComp > minEpsComp) minEpsComp = epsComp;
+
+    const fsComp = clampStressSteel(epsComp, Es, fy); // + compresión
+    const uHole = yBar <= aMm ? 0.85 * fc * barArea : 0.0;
+    const fNet = barArea * fsComp - uHole; // + compresión
+    FsteelNet += fNet;
+    MsteelCenter += fNet * (R - yBar);
+  }
+
+  const Pn_N = Cc + FsteelNet;
+  const Mn_Nmm = Mc_center + MsteelCenter;
+  const phi = calcPhiColMod05(maxEt, ey, phiComp);
+  const Pn = Pn_N / 1000.0;
+  const Mn = Mn_Nmm / 1e6;
+
+  return {
+    c: cMm,
+    a: aMm,
+    et: maxEt,
+    epsPrime: minEpsComp,
+    fs: clampStressSteel(maxEt, Es, fy),
+    fPrimeS: clampStressSteel(minEpsComp, Es, fy),
+    Pn,
+    Mn,
+    phi,
+    phiPn: phi * Pn,
+    phiMn: phi * Mn
+  };
+}
+
+function evalColumnSectionAtC(cMm, params) {
+  return params.isCircular ? evalCircColumnAtC(cMm, params) : evalRectColumnAtC(cMm, params);
+}
+
 /**
  * ============================================================================
  * SIMULADOR 5.1: DIAGRAMA DE INTERACCIÓN (8 PUNTOS NOTABLES) + BRESLER BIAXIAL
@@ -142,11 +215,19 @@ function updateSim51() {
   document.getElementById('val-sim51-mux').textContent    = `${Mux.toFixed(0)} kN·m`;
   document.getElementById('val-sim51-muy').textContent    = `${Muy.toFixed(0)} kN·m`;
 
-  const bMm  = bCm * 10.0;
+  const isCircular = tieType === 'spiral';
+  const bInputEl = bInput;
+  if (bInputEl) {
+    bInputEl.disabled = isCircular;
+    const bGrp = bInputEl.closest('.control-group');
+    if (bGrp) bGrp.style.opacity = isCircular ? '0.5' : '1';
+  }
+
+  const bMm  = isCircular ? hCm * 10.0 : bCm * 10.0;
   const hMm  = hCm * 10.0;
   const dpMm = dpCm * 10.0;
-  const dMm  = hMm - dpMm;
-  const AgMm2 = bMm * hMm;
+  const dMm  = isCircular ? (hMm / 2.0 + (hMm / 2.0 - dpMm) * Math.cos(Math.PI / 8.0)) : (hMm - dpMm);
+  const AgMm2 = isCircular ? (Math.PI * hMm * hMm) / 4.0 : bMm * hMm;
 
   const AsPrimeMm2 = AsPrimeCm2 * 100.0;
   const AsMm2      = AsCm2 * 100.0;
@@ -157,22 +238,23 @@ function updateSim51() {
   const Es = 200000.0;
   const ey = fy / Es;
   const beta1 = calcBeta1Mod05(fc);
-  const phiComp = tieType === 'spiral' ? 0.75 : 0.65;
-  const alphaCap = tieType === 'spiral'
+  const phiComp = isCircular ? 0.75 : 0.65;
+  const alphaCap = isCircular
     ? (capRule === '0.75' ? 0.80 : 0.85)
     : (capRule === '0.75' ? 0.75 : 0.80);
 
   // Centroide plástico xcp medido desde la fibra extrema en compresión (mm)
   const P0_N = 0.85 * fc * (AgMm2 - AstMm2) + fy * AstMm2;
-  const numXcp =
-    0.85 * fc * bMm * hMm * (hMm / 2.0) +
-    AsPrimeMm2 * (fy - 0.85 * fc) * dpMm +
-    AsMidMm2 * (fy - 0.85 * fc) * (hMm / 2.0) +
-    AsMm2 * (fy - 0.85 * fc) * dMm;
+  const numXcp = isCircular
+    ? P0_N * (hMm / 2.0)
+    : (0.85 * fc * bMm * hMm * (hMm / 2.0) +
+       AsPrimeMm2 * (fy - 0.85 * fc) * dpMm +
+       AsMidMm2 * (fy - 0.85 * fc) * (hMm / 2.0) +
+       AsMm2 * (fy - 0.85 * fc) * dMm);
   const xcpMm = numXcp / P0_N;
 
   const params = {
-    bMm, hMm, dMm, dpMm, xcpMm,
+    isCircular, bMm, hMm, dMm, dpMm, xcpMm,
     AsMm2, AsPrimeMm2, AsMidMm2,
     fc, fy, Es, beta1, phiComp
   };
@@ -194,37 +276,37 @@ function updateSim51() {
   let cLow = dMm * 0.5, cHigh = hMm * 3.0;
   for (let it = 0; it < 40; it++) {
     const cMid = 0.5 * (cLow + cHigh);
-    const ev = evalRectColumnAtC(cMid, params);
+    const ev = evalColumnSectionAtC(cMid, params);
     if (ev.Pn > PnMax) cHigh = cMid;
     else cLow = cMid;
   }
-  const ev3 = evalRectColumnAtC(0.5 * (cLow + cHigh), params);
+  const ev3 = evalColumnSectionAtC(0.5 * (cLow + cHigh), params);
   const pt3 = { id: 3, name: 'Excentricidad Mínima (Pn,máx)', ...ev3 };
 
   // Punto 4: Condición Balanceada (et = ey)
   const cbMm = (0.003 / (0.003 + ey)) * dMm;
-  const ev4 = evalRectColumnAtC(cbMm, params);
+  const ev4 = evalColumnSectionAtC(cbMm, params);
   const pt4 = { id: 4, name: 'Falla Balanceada (εt = εy)', ...ev4 };
 
   // Punto 5: Límite de deformación en flexión (et = 0.004)
   const c004Mm = (0.003 / (0.003 + 0.004)) * dMm;
-  const ev5 = evalRectColumnAtC(c004Mm, params);
+  const ev5 = evalColumnSectionAtC(c004Mm, params);
   const pt5 = { id: 5, name: 'Transición Límite (εt = 0.004)', ...ev5 };
 
   // Punto 6: Inicio de sección controlada por tracción (et = 0.005)
   const c005Mm = (0.003 / (0.003 + 0.005)) * dMm;
-  const ev6 = evalRectColumnAtC(c005Mm, params);
+  const ev6 = evalColumnSectionAtC(c005Mm, params);
   const pt6 = { id: 6, name: 'Control Tracción (εt = 0.005)', ...ev6 };
 
   // Punto 7: Flexión Pura (Pn = 0) por bisección
   let cFLow = 1.0, cFHigh = dMm;
   for (let it = 0; it < 45; it++) {
     const cMid = 0.5 * (cFLow + cFHigh);
-    const ev = evalRectColumnAtC(cMid, params);
+    const ev = evalColumnSectionAtC(cMid, params);
     if (ev.Pn > 0.0) cFHigh = cMid;
     else cFLow = cMid;
   }
-  const ev7 = evalRectColumnAtC(0.5 * (cFLow + cFHigh), params);
+  const ev7 = evalColumnSectionAtC(0.5 * (cFLow + cFHigh), params);
   const pt7 = { id: 7, name: 'Flexión Pura (Pn = 0)', ...ev7 };
 
   // Punto 8: Tracción Axial Pura (Mn = 0)
@@ -238,7 +320,7 @@ function updateSim51() {
   for (let i = 0; i <= 80; i++) {
     const t = i / 80.0;
     const cVal = hMm * 1.45 * Math.pow(1.0 - t, 1.8) + 4.0;
-    curvePts.push(evalRectColumnAtC(cVal, params));
+    curvePts.push(evalColumnSectionAtC(cVal, params));
   }
   curvePts.push(pt8);
 
@@ -249,32 +331,42 @@ function updateSim51() {
     let cA = 2.0, cB = hMm * 2.5;
     for (let it = 0; it < 40; it++) {
       const cM = 0.5 * (cA + cB);
-      const ev = evalRectColumnAtC(cM, params);
+      const ev = evalColumnSectionAtC(cM, params);
       if (ev.phiPn > Pu) cB = cM;
       else cA = cM;
     }
-    evAtPu = evalRectColumnAtC(0.5 * (cA + cB), params);
+    evAtPu = evalColumnSectionAtC(0.5 * (cA + cB), params);
     phiMnxAtPu = Math.max(0.1, evAtPu.phiMn);
   }
 
-  // Capacidad aproximada alrededor del eje débil y (intercambiando b y h)
-  const paramsY = {
-    ...params,
-    bMm: hMm,
-    hMm: bMm,
-    dMm: bMm - dpMm,
-    xcpMm: bMm / 2.0
-  };
+  // Capacidad alrededor del eje débil y: simétrica en circular, o rotando capas de acero 90° en rectangular
   let phiMnyAtPu = 0.0;
-  if (Pu <= phiPnMax && Pu >= pt8.phiPn) {
-    let cA = 2.0, cB = bMm * 2.5;
-    for (let it = 0; it < 40; it++) {
-      const cM = 0.5 * (cA + cB);
-      const ev = evalRectColumnAtC(cM, paramsY);
-      if (ev.phiPn > Pu) cB = cM;
-      else cA = cM;
+  if (isCircular) {
+    phiMnyAtPu = phiMnxAtPu;
+  } else {
+    const edgePairY = 0.35 * (AsPrimeMm2 + AsMm2) + 0.5 * AsMidMm2;
+    const midPairY = Math.max(0.0, AstMm2 - 2.0 * edgePairY);
+    const paramsY = {
+      ...params,
+      isCircular: false,
+      bMm: hMm,
+      hMm: bMm,
+      dMm: bMm - dpMm,
+      xcpMm: bMm / 2.0,
+      AsPrimeMm2: edgePairY,
+      AsMm2: edgePairY,
+      AsMidMm2: midPairY
+    };
+    if (Pu <= phiPnMax && Pu >= pt8.phiPn) {
+      let cA = 2.0, cB = bMm * 2.5;
+      for (let it = 0; it < 40; it++) {
+        const cM = 0.5 * (cA + cB);
+        const ev = evalColumnSectionAtC(cM, paramsY);
+        if (ev.phiPn > Pu) cB = cM;
+        else cA = cM;
+      }
+      phiMnyAtPu = Math.max(0.1, evalColumnSectionAtC(0.5 * (cA + cB), paramsY).phiMn);
     }
-    phiMnyAtPu = Math.max(0.1, evalRectColumnAtC(0.5 * (cA + cB), paramsY).phiMn);
   }
 
   // Índice de utilización biaxial por Contorno de Bresler (alpha = 1.50) y PCA (alpha = 1.61)
@@ -558,47 +650,69 @@ function drawSim51Canvas(state) {
   // =========================================================================
   const secCX = 775;
   const secCY = 215;
-  const scale = Math.min(190 / state.hCm, 190 / state.bCm);
+  const isCircular = state.tieType === 'spiral';
+  const scale = Math.min(190 / state.hCm, 190 / (isCircular ? state.hCm : state.bCm));
   const drawW = Math.max(85, state.hCm * scale); // dirección h (horizontal en el plano de flexión)
-  const drawH = Math.max(85, state.bCm * scale); // dirección b
+  const drawH = Math.max(85, (isCircular ? state.hCm : state.bCm) * scale); // dirección b o diámetro D
   const secLeft = secCX - drawW / 2;
   const secTop  = secCY - drawH / 2;
+  const pad = 14;
 
   ctx.fillStyle = pal.textMain;
   ctx.font = 'bold 13px Inter, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('SECCIÓN TRANSVERSAL (h × b)', secCX, 22);
+  ctx.fillText(isCircular ? 'SECCIÓN CIRCULAR CON ESPIRAL (D)' : 'SECCIÓN TRANSVERSAL (h × b)', secCX, 22);
 
-  ctx.fillStyle = pal.concreteFill;
-  ctx.strokeStyle = pal.concreteStroke;
-  ctx.lineWidth = 2;
-  ctx.fillRect(secLeft, secTop, drawW, drawH);
-  ctx.strokeRect(secLeft, secTop, drawW, drawH);
-
-  // Estribo o espiral
-  const pad = 14;
-  ctx.strokeStyle = pal.stirrupColor;
-  ctx.lineWidth = 2.4;
-  if (state.tieType === 'spiral') {
+  if (isCircular) {
+    const rOuter = Math.min(drawW, drawH) / 2;
+    const rSpiral = rOuter - pad;
+    const rBars = Math.max(12, rSpiral - 7);
+    ctx.fillStyle = pal.concreteFill;
+    ctx.strokeStyle = pal.concreteStroke;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(secCX, secCY, Math.min(drawW, drawH) / 2 - pad, 0, Math.PI * 2);
+    ctx.arc(secCX, secCY, rOuter, 0, Math.PI * 2);
+    ctx.fill();
     ctx.stroke();
-  } else {
-    ctx.strokeRect(secLeft + pad, secTop + pad, drawW - 2 * pad, drawH - 2 * pad);
-  }
 
-  // Barras en cara comprimida (derecha, A's) y cara traccionada (izquierda, As)
-  const xTensionBar = secLeft + pad + 5;
-  const xCompBar    = secLeft + drawW - pad - 5;
-  for (let i = 0; i < 3; i++) {
-    const by = secTop + pad + 6 + (i * (drawH - 2 * pad - 12)) / 2;
+    ctx.strokeStyle = pal.stirrupColor;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(secCX, secCY, rSpiral, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 8 barras distribuidas uniformemente dentro de la espiral
     ctx.fillStyle = pal.rebarColor;
-    ctx.beginPath(); ctx.arc(xTensionBar, by, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(xCompBar, by, 5, 0, Math.PI * 2); ctx.fill();
+    for (let k = 0; k < 8; k++) {
+      const th = ((k + 0.5) * 2.0 * Math.PI) / 8.0;
+      const bx = secCX + rBars * Math.cos(th);
+      const by = secCY + rBars * Math.sin(th);
+      ctx.beginPath(); ctx.arc(bx, by, 4.8, 0, Math.PI * 2); ctx.fill();
+    }
+  } else {
+    ctx.fillStyle = pal.concreteFill;
+    ctx.strokeStyle = pal.concreteStroke;
+    ctx.lineWidth = 2;
+    ctx.fillRect(secLeft, secTop, drawW, drawH);
+    ctx.strokeRect(secLeft, secTop, drawW, drawH);
+
+    ctx.strokeStyle = pal.stirrupColor;
+    ctx.lineWidth = 2.4;
+    ctx.strokeRect(secLeft + pad, secTop + pad, drawW - 2 * pad, drawH - 2 * pad);
+
+    // Barras en cara comprimida (derecha, A's) y cara traccionada (izquierda, As)
+    const xTensionBar = secLeft + pad + 5;
+    const xCompBar    = secLeft + drawW - pad - 5;
+    for (let i = 0; i < 3; i++) {
+      const by = secTop + pad + 6 + (i * (drawH - 2 * pad - 12)) / 2;
+      ctx.fillStyle = pal.rebarColor;
+      ctx.beginPath(); ctx.arc(xTensionBar, by, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(xCompBar, by, 5, 0, Math.PI * 2); ctx.fill();
+    }
   }
 
   // Centroide plástico CP
-  const xCpPx = secLeft + drawW - (state.xcpMm / (state.hCm * 10.0)) * drawW;
+  const xCpPx = isCircular ? secCX : (secLeft + drawW - (state.xcpMm / (state.hCm * 10.0)) * drawW);
   ctx.strokeStyle = pal.dangerStroke;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -608,7 +722,7 @@ function drawSim51Canvas(state) {
 
   ctx.fillStyle = pal.textMain;
   ctx.font = 'bold 11px JetBrains Mono, monospace';
-  ctx.fillText(`h = ${state.hCm.toFixed(0)} cm | b = ${state.bCm.toFixed(0)} cm`, secCX, secTop + drawH + 22);
+  ctx.fillText(isCircular ? `D = ${state.hCm.toFixed(0)} cm (Circular)` : `h = ${state.hCm.toFixed(0)} cm | b = ${state.bCm.toFixed(0)} cm`, secCX, secTop + drawH + 22);
   ctx.fillStyle = pal.nomCurve;
   ctx.fillText('── Curva Nominal (Pn - Mn)', secCX, secTop + drawH + 44);
   ctx.fillStyle = pal.desCurve;
@@ -823,6 +937,7 @@ function updateSim52() {
     M2DesignBase = Math.max(M1erOrden, M2Min);
     Mc = Math.max(M2 + delta * M2s, M2Min);
   } else {
+    // Ec. C.10-21 (Entrepiso con desplazamiento lateral): usa razón representativa ΣPu / (0.75 ΣPc) del piso
     deltaLabel = 'δs';
     Cm = 1.0;
     const denom = 1.0 - Pu / (0.75 * Pc_kN);
@@ -832,7 +947,9 @@ function updateSim52() {
       delta = 9.99;
       isUnstable = true;
     }
-    Mc = delta * M2DesignBase;
+    const M1erOrden = M2 + M2s;
+    M2DesignBase = Math.max(M1erOrden, M2Min);
+    Mc = Math.max(M2 + delta * M2s, M2Min);
   }
 
   const ratioAmplif = M2DesignBase > 0.01 ? Mc / M2DesignBase : 1.0;
@@ -841,7 +958,7 @@ function updateSim52() {
   document.getElementById('res52-k').textContent     = `k = ${k.toFixed(3)} (Ψm = ${psiMean.toFixed(2)})`;
   document.getElementById('res52-klur').textContent  = `${slenderness.toFixed(1)} (Límite C.10.10.1 = ${limitSlender.toFixed(1)})`;
   document.getElementById('res52-ei').textContent    = `${EI_kNm2.toFixed(0)} kN·m² (Ig = ${IgM4.toFixed(5)} m⁴)`;
-  document.getElementById('res52-pc').textContent    = `${Pc_kN.toFixed(0)} kN (0.75 Pc = ${(0.75 * Pc_kN).toFixed(0)} kN)`;
+  document.getElementById('res52-pc').textContent    = `${Pc_kN.toFixed(0)} kN (0.75 Pc = ${(0.75 * Pc_kN).toFixed(0)} kN${frameType === 'unbraced' && swayMethod === 'euler' ? ' • razón ΣPu/ΣPc de entrepiso' : ''})`;
   document.getElementById('res52-cm').textContent    = frameType === 'unbraced' && swayMethod === 'q'
     ? `Índice Q = ${qIndex.toFixed(3)} ${qIndex > 0.05 ? '(> 0.05 Traslacional)' : '(≤ 0.05 Arriostrado)'}`
     : `Cm = ${Cm.toFixed(3)} (${M1 >= 0 ? 'Curvatura Simple' : 'Curvatura Doble'})`;

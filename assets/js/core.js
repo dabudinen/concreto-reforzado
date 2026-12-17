@@ -29,6 +29,7 @@
     initScrollReveal();
     initModuleFilter();
     initExampleTwoLevelUX();
+    initAccessibilityEnhancements();
     initGlobalResizeRedraw();
   });
 
@@ -96,7 +97,42 @@
             solBody.insertBefore(bar, solBody.firstChild);
           }
         }
+      } else {
+        const hasToolbar = body.querySelector('.example-toolbar, [onclick*="toggleAllExampleSteps"]');
+        const stepCards = body.querySelectorAll('.calc-step-card, .example-step');
+        if (!hasToolbar && stepCards.length > 0) {
+          const bar = document.createElement('div');
+          bar.className = 'example-toolbar';
+          bar.style.margin = '0.9rem 0';
+          bar.innerHTML = `
+            <div class="example-toolbar-title">📋 Memoria de Cálculo Paso a Paso (${stepCards.length} pasos)</div>
+            <div class="example-toolbar-actions">
+              <button type="button" class="btn-control btn-sm" onclick="toggleAllExampleSteps('${body.id}', true)">📂 Expandir Todos los Pasos</button>
+              <button type="button" class="btn-control btn-sm" onclick="toggleAllExampleSteps('${body.id}', false)">📁 Colapsar Pasos</button>
+            </div>
+          `;
+          stepCards[0].parentNode.insertBefore(bar, stepCards[0]);
+        }
       }
+    });
+  }
+
+  function initAccessibilityEnhancements() {
+    document.querySelectorAll('input, select, textarea').forEach((el) => {
+      if (el.hasAttribute('aria-label') || el.hasAttribute('aria-labelledby')) return;
+      if (el.id && document.querySelector(`label[for="${CSS.escape(el.id)}"]`)) return;
+      const group = el.closest('.sim-control-group, .control-group, .form-group, label');
+      let labelText = '';
+      if (group) {
+        const lbl = group.tagName === 'LABEL' ? group : group.querySelector('label, .control-label, .sim-label');
+        if (lbl) {
+          labelText = lbl.innerText.replace(/\s+/g, ' ').trim();
+        }
+      }
+      if (!labelText) {
+        labelText = el.getAttribute('placeholder') || el.getAttribute('title') || el.id || 'Control del simulador';
+      }
+      el.setAttribute('aria-label', labelText);
     });
   }
 

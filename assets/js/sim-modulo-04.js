@@ -336,9 +336,9 @@ function updateSim41() {
     if (valVdir) valVdir.textContent = `${VuApoyo.toFixed(1)} kN`;
     if (valLv0)  valLv0.textContent  = `${Lv0.toFixed(2)} m`;
 
-    L = 2.0 * Lv0;
+    L = 2.0 * Lv0 + cApoyo;
     wu = Lv0 > 0 ? VuApoyo / Lv0 : 50.0;
-    VuEje = VuApoyo;
+    VuEje = wu * (L / 2.0);
 
     const weqDisplay = document.getElementById('sim41-weq-display');
     const leqDisplay = document.getElementById('sim41-leq-display');
@@ -1390,7 +1390,13 @@ function updateSim42() {
   const ln      = parseFloat(lnInput.value);                                    // m (luz libre)
   const bw      = parseFloat(document.getElementById('sim42-bw').value);        // cm
   const h       = parseFloat(document.getElementById('sim42-h').value);         // cm
-  const d       = parseFloat(document.getElementById('sim42-d').value);         // cm
+  const dEl     = document.getElementById('sim42-d');
+  const dMaxValid = Math.max(10.0, h - 4.0);
+  let d         = parseFloat(dEl.value);                                        // cm
+  if (d > dMaxValid) {
+    d = dMaxValid;
+    dEl.value = d.toFixed(1);
+  }
   const fc      = parseFloat(document.getElementById('sim42-fc').value);        // MPa
   const fy      = parseFloat(document.getElementById('sim42-fy').value);        // MPa
   const AsTop   = parseFloat(document.getElementById('sim42-astop').value);     // cm2 (As- en nudo)

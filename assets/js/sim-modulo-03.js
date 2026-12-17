@@ -789,7 +789,8 @@ function updateSim32() {
   if (!muInput) return;
 
   const Mu   = parseFloat(muInput.value); // kN·m
-  const type = 'T'; // Secciones exclusivas en T (NSR-10 C.8.12.2)
+  const typeEl = document.getElementById('sim32-type');
+  const type = typeEl && typeEl.value === 'L' ? 'L' : 'T'; // Viga T (C.8.12.2) vs Viga L (C.8.12.3)
   const L    = parseFloat(document.getElementById('sim32-l').value); // m
   const sw   = parseFloat(document.getElementById('sim32-sw').value); // cm (separación libre entre almas)
   const hf   = parseFloat(document.getElementById('sim32-hf').value); // cm
@@ -809,12 +810,20 @@ function updateSim32() {
   const beta1 = calcBeta1(fc);
   const L_cm = L * 100.0;
 
-  // Cálculo del ancho efectivo del patín b_ef según NSR-10 C.8.12.2 (Viga T Monolítica)
-  const b1 = L_cm / 4.0;
-  const b2 = bw + 16.0 * hf;
-  const b3 = bw + sw; // distancia centro a centro entre almas
+  // Cálculo del ancho efectivo del patín b_ef según NSR-10 C.8.12.2 (Viga T) o C.8.12.3 (Viga L)
+  let b1, b2, b3, normRef;
+  if (type === 'L') {
+    b1 = bw + L_cm / 12.0;
+    b2 = bw + 6.0 * hf;
+    b3 = bw + sw / 2.0; // mitad de la distancia libre al alma adyacente
+    normRef = 'NSR-10 C.8.12.3 (Viga L de borde monolítica)';
+  } else {
+    b1 = L_cm / 4.0;
+    b2 = bw + 16.0 * hf;
+    b3 = bw + sw; // distancia centro a centro entre almas
+    normRef = 'NSR-10 C.8.12.2 (Viga T simétrica monolítica)';
+  }
   const bef = Math.min(b1, b2, b3);
-  const normRef = 'NSR-10 C.8.12.2 (Viga T simétrica monolítica)';
 
   // Momento límite resistido cuando el bloque de compresión llena exactamente la loseta (a = hf)
   const Cf_full_kN = (0.85 * fc * (bef * 10.0) * (hf * 10.0)) / 1000.0; // kN
@@ -934,9 +943,10 @@ function drawSim32Canvas(st) {
   const hfPx  = Math.max(16, st.hf * scaleY);
   const aPx   = Math.min(drawH, st.a_cm * scaleY);
 
+  const isL = st.type === 'L';
   const centerSecX = Math.round(cssW * 0.25);
-  const flangeLeftX = centerSecX - befPx / 2;
-  const webLeftX    = centerSecX - bwPx / 2;
+  const flangeLeftX = isL ? (centerSecX - befPx * 0.35) : (centerSecX - befPx / 2);
+  const webLeftX    = isL ? flangeLeftX : (centerSecX - bwPx / 2);
 
   // Panel derecho para cajas analíticas
   const boxX = Math.round(cssW * 0.49);
@@ -946,28 +956,37 @@ function drawSim32Canvas(st) {
   ctx.fillStyle = pal.textMain;
   ctx.font = '700 12px Inter, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('1. GEOMETRÍA SECCIÓN EN T Y ZONA COMPRIMIDA', centerSecX, 26);
-  ctx.fillText('2. DESCOMPOSICIÓN EN PAR DE LAS ALAS + PAR DEL ALMA', boxX + boxW / 2, 26);
+  ctx.fillText(isL ? '1. GEOMETRÍA SECCIÓN EN L Y ZONA COMPRIMIDA' : '1. GEOMETRÍA SECCIÓN EN T Y ZONA COMPRIMIDA', centerSecX, 26);
+  ctx.fillText(isL ? '2. DESCOMPOSICIÓN EN PAR DE ALA + PAR DEL ALMA (VIGA L)' : '2. DESCOMPOSICIÓN EN PAR DE LAS ALAS + PAR DEL ALMA', boxX + boxW / 2, 26);
 
   ctx.fillStyle = pal.textSub;
   ctx.font = '500 11px JetBrains Mono, monospace';
   ctx.fillText(`bef = ${st.bef.toFixed(1)} cm | bw = ${st.bw.toFixed(0)} cm | hf = ${st.hf.toFixed(0)} cm`, centerSecX, 44);
   ctx.fillText(st.isTrueTBeam ? `Caso 2: a (${st.a_cm.toFixed(1)} cm) > hf (${st.hf.toFixed(0)} cm)` : `Caso 1: a (${st.a_cm.toFixed(1)} cm) ≤ hf (${st.hf.toFixed(0)} cm)`, boxX + boxW / 2, 44);
 
-  // Dibujar contorno simétrico de la Viga T Monolítica
+  // Dibujar contorno de la Viga T o L Monolítica
   ctx.fillStyle = pal.concreteFill;
   ctx.strokeStyle = pal.concreteStroke;
   ctx.lineWidth = 2;
 
   ctx.beginPath();
-  ctx.moveTo(flangeLeftX, topY);
-  ctx.lineTo(flangeLeftX + befPx, topY);
-  ctx.lineTo(flangeLeftX + befPx, topY + hfPx);
-  ctx.lineTo(webLeftX + bwPx, topY + hfPx);
-  ctx.lineTo(webLeftX + bwPx, botY);
-  ctx.lineTo(webLeftX, botY);
-  ctx.lineTo(webLeftX, topY + hfPx);
-  ctx.lineTo(flangeLeftX, topY + hfPx);
+  if (isL) {
+    ctx.moveTo(webLeftX, topY);
+    ctx.lineTo(flangeLeftX + befPx, topY);
+    ctx.lineTo(flangeLeftX + befPx, topY + hfPx);
+    ctx.lineTo(webLeftX + bwPx, topY + hfPx);
+    ctx.lineTo(webLeftX + bwPx, botY);
+    ctx.lineTo(webLeftX, botY);
+  } else {
+    ctx.moveTo(flangeLeftX, topY);
+    ctx.lineTo(flangeLeftX + befPx, topY);
+    ctx.lineTo(flangeLeftX + befPx, topY + hfPx);
+    ctx.lineTo(webLeftX + bwPx, topY + hfPx);
+    ctx.lineTo(webLeftX + bwPx, botY);
+    ctx.lineTo(webLeftX, botY);
+    ctx.lineTo(webLeftX, topY + hfPx);
+    ctx.lineTo(flangeLeftX, topY + hfPx);
+  }
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
@@ -980,14 +999,20 @@ function drawSim32Canvas(st) {
     ctx.fillRect(flangeLeftX + 1, topY + 1, befPx - 2, Math.max(2, aPx));
     ctx.strokeRect(flangeLeftX + 1, topY + 1, befPx - 2, Math.max(2, aPx));
   } else {
-    // Caso 2: Alas salientes comprimidas simétricamente hasta hf (azul)
+    // Caso 2: Ala(s) saliente(s) comprimida(s) hasta hf (azul)
     ctx.fillStyle = pal.flangeFill;
     ctx.strokeStyle = pal.flangeStroke;
-    const wingW = (befPx - bwPx) / 2;
-    ctx.fillRect(flangeLeftX + 1, topY + 1, wingW - 1, hfPx - 1);
-    ctx.strokeRect(flangeLeftX + 1, topY + 1, wingW - 1, hfPx - 1);
-    ctx.fillRect(webLeftX + bwPx, topY + 1, wingW - 1, hfPx - 1);
-    ctx.strokeRect(webLeftX + bwPx, topY + 1, wingW - 1, hfPx - 1);
+    if (isL) {
+      const wingW = Math.max(2, befPx - bwPx);
+      ctx.fillRect(webLeftX + bwPx, topY + 1, wingW - 1, hfPx - 1);
+      ctx.strokeRect(webLeftX + bwPx, topY + 1, wingW - 1, hfPx - 1);
+    } else {
+      const wingW = (befPx - bwPx) / 2;
+      ctx.fillRect(flangeLeftX + 1, topY + 1, wingW - 1, hfPx - 1);
+      ctx.strokeRect(flangeLeftX + 1, topY + 1, wingW - 1, hfPx - 1);
+      ctx.fillRect(webLeftX + bwPx, topY + 1, wingW - 1, hfPx - 1);
+      ctx.strokeRect(webLeftX + bwPx, topY + 1, wingW - 1, hfPx - 1);
+    }
 
     // Alma central comprimida hasta profundidad a (rojo/rosa)
     ctx.fillStyle = pal.whitneyFill;
@@ -1091,7 +1116,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 2. Vincular eventos para Simulador 3.2
   const sim32Inputs = [
-    'sim32-mu', 'sim32-l', 'sim32-sw', 'sim32-hf',
+    'sim32-type', 'sim32-mu', 'sim32-l', 'sim32-sw', 'sim32-hf',
     'sim32-bw', 'sim32-h', 'sim32-fc', 'sim32-fy'
   ];
   sim32Inputs.forEach(id => {

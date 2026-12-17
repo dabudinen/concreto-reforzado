@@ -506,3 +506,46 @@ Para mantener máxima rigurosidad en las ecuaciones NSR-10 y no truncar archivos
 1. **Módulo 07:** Migrar grillas y tarjetas a clases canónicas; crear sección teórica propia para **Cimientos Corridos** y completar formulación de **Pedestales**; reubicar **Algoritmos Maestro** separando zapatas aisladas, viga de enlace, zapata combinada y viga de amarre; incorporar $d_{\min} = 150\text{ mm}$ (`C.15.7`), $s_{\max} = \min(3h, 450\text{ mm})$ y verificación de $l_d$ en voladizo; corregir estática exacta parabólica de viga de enlace en Sec. 3.0, **Ej. 7.4** y **Sim 7.2**; completar **Ej. 7.2** y **Ej. 7.5**; corregir $b_{\text{ef}} = c_1 + 0.75h$ en **Ej. 7.6**; corregir espesor $h = 80\text{ cm}$ en **Ej. 7.7** para que cumpla punzonamiento igual que su preset; corregir integración triangular con despegue en **Sim 7.1**.
 2. **Módulo 08:** Migrar grillas y clases canónicas; separar Ganchos en Tracción ($l_{dh}$, incluyendo **`C.21.7.5` para nudos DES**) de Desarrollo en Compresión ($l_{dc}$); corregir redacción de denominadores en `L603` y aclarar criterio de voladizos; corregir estribos dentro de zapata o ajustar $\psi_c = 1.0$ en **Ej. 8.5**; alinear **Ej. 8.3** con Sim 8.1; corregir en `sim-modulo-08.js` los divisores de `Ktr` (`150` y `75 mm`), la condición geométrica de Tabla C.12.2.2, el requisito `#4` en $l_{dc}$ y la validación $d < h$ + `25%` continuo en Sim 8.2.
 3. **Módulo 09 (Reconstrucción Integral a Estándar Diplomado):** Migrar de `.main-layout` a la Plantilla Estándar completa (agregar `.hero-banner` con Pizarra Maestra SVG interactiva, `#modal-variables`, barra `.quick-jump-container`, esquemas SVG técnicos en las 7 secciones teóricas y sección de **Algoritmo Maestro de Diseño por Capacidad DMO vs. DES**); incorporar teoría faltante de vigas de acople (`C.21.9.7`), columnas DMO (`C.21.3.5`), muros (`C.21.9.2/4`) y adherencia en nudos $h_c \ge 20 d_b$ (`C.21.7.2.3`); corregir `L285`; **renumerar a `9.1`–`9.7` y redactar completos desde cero los desarrollos paso a paso de los Ejemplos 9.1 a 9.6** eliminando todas las contradicciones Header/Enunciado/SVG, y corregir $\phi = 0.85$ (`C.9.3.4(c)`) y $s \le 45\text{ mm}$ en **Ej. 9.7**; corregir en `sim-modulo-09.js` el bug crítico de $V_c = 0$ en viga (`Nu_viga` en vez de `Pu_col`), $1.0 f_y$ en DMO, curva $P$-$M$ realista de columna y validaciones de nudo en Sim 9.2.
+
+
+---
+---
+
+# AUDITORÍA FORENSE v2.0 (POST-`8a3a07c`) Y PLAN DE REMEDIACIÓN QUIRÚRGICA
+
+**Fecha de revisión v2.0:** 16 de diciembre de 2026  
+**Línea base auditada:** `HEAD = 8a3a07c` (`origin/main`)  
+**Cobertura verificada:** `index.html`, `assets/css/styles.css`, `assets/js/core.js`, `modulos/modulo-01..09.html` y `assets/js/sim-modulo-01..09.js` (21 archivos de código fuente + 50 recursos gráficos).
+
+---
+
+## 1. RESUMEN EJECUTIVO v2.0: HALLAZGOS TRAS LA REFACTORIZACIÓN `8a3a07c`
+
+La primera ronda (`8a3a07c`) resolvió problemas estructurales mayores (reparación de 31 fórmulas KaTeX corruptas, deduplicación de IDs SVG en M02–M04, unificación de modales en `core.js`, creación de ejemplos en M01 y M09, HiDPI en simuladores M05–M09 y corrección crítica de $V_c = 0$ en `sim-modulo-09.js`). Sin embargo, la auditoría forense v2.0 identificó **cinco frentes críticos remanentes y regresiones parciales**:
+
+1. **Parches parciales y daño colateral en M07 y sincronización 5-en-1 incompleta (M02, M03, M04, M06, M07, M08, M09):**
+   - En [modulo-07-cimentaciones.html](file:///g:/Mi%20unidad/IA%20Projects/HTML%20Diplomado/modulos/modulo-07-cimentaciones.html), un reemplazo amplio de `h = 60 cm` → `h = 80 cm` destinado al **Ej. 7.7** dañó colateralmente al **Ej. 7.1** (cabecera y texto dicen `h = 80 cm` mientras `d = 600 - 75 - 25.4 = 499.6 mm`) y al **Ej. 7.3** (`h = 80 cm` vs `h = 60 cm < 70 cm`). Entretanto, los pasos internos del **Ej. 7.7** siguen calculando con `h = 600 mm` / `h_disp = 500 mm`.
+   - El **Ej. 7.4 (M07)** quedó con divergencia entre `sim-modulo-07.js` (`-642.6 kN·m`, `5 No. 8`) y el HTML (`-855.8 kN·m`, `7 No. 8`).
+   - El **Ej. 7.6 (M07)** cambió el voladizo a `0.925 m` sin recalcular el refuerzo transversal ni corregir la `Fig. 7.6b` (`10 No. 5 @ 15 cm = 1.35 m > 0.925 m`) ni añadir punzonamiento de 3 caras en columna de borde C1.
+   - En **M02 (Ej. 7.5)**, **M03 (Ej. 7.8, 7.9, 7.10)**, **M04 (6 headers + Ej. 7.1 y 7.6)**, **M06 (Ej. 7.5, 7.6, 7.7)** y **M08 (`ej85_compresion` en JS)** existen desfases entre cabecera, enunciado, pasos de cálculo, SVGs y simuladores.
+2. **Clases CSS huérfanas y brechas de Modo Oscuro / Impresión en [styles.css](file:///g:/Mi%20unidad/IA%20Projects/HTML%20Diplomado/assets/css/styles.css):**
+   - Pese a definirse los tokens en `:root`, siguen sin regla CSS clases activas en todo el sitio: `.status-badge`, `.status-ok`, `.status-warn`, `.status-danger` (usadas en todos los tacómetros/cabeceras M04–M08), `.quick-jump-top/title/actions/pills`, `.qj-num`, `.hero-meta-grid/item/label/value`, `.callout-note/title/body`, `.callout.success/info`, `.norm-table`, `.normative-blue/teal/purple`, `.section-num`, `.section-tag`, `.chapter-eyebrow`, `.chapter-divider-line/num`, `.diagram-box-header/caption-pill/modal-subtitle/zoom-pill/legend-item` y `.guide-grid`.
+3. **40 líneas con backticks Markdown literales en HTML y problemas de orden/A11y:**
+   - M01 (5), M02 (11), M03 (4), M04 (4) y M09 (16) renderizan `` `código` `` literal en pantalla en lugar de `<code>...</code>`.
+   - `#sec-bibliografia-mod1..8` quedó ubicada *debajo* de la tarjeta de navegación inferior (debe quedar **antes** de la navegación inferior con badge `REF`).
+   - 221 de 252 controles `<input>`/`<select>` carecen de `<label for>` o `aria-label`.
+4. **Carga pesada de imágenes en Módulo 01:**
+   - `assets/img/mod01/` acumula **~56.6 MB** (27 archivos > 500 KB, hasta `6.60 MB` en `image17.jpg`) y `0/50` etiquetas `<img>` usan `loading="lazy" decoding="async"`.
+5. **Física/Normativa incompleta en Simuladores (`sim-modulo-01..09.js`) y Módulo 09 aún en layout antiguo:**
+   - Gaps normativos en `sim-modulo-02.js` (`Ec. C.9-12/13`, `Ec. C.11-31/32` y 3/2 caras), `sim-modulo-03.js` (Viga L `C.8.12.3`), `sim-modulo-04.js` (doble resta de `cApoyo`, `d > h`), `sim-modulo-05.js` (geometría circular real en espiral, eje débil, entrepiso Euler), `sim-modulo-06.js` (controles de nervadura en maciza, `etMin` sobre `As_prov`, `L<=2D`, `dcrFlex`), `sim-modulo-07.js` (despegue triangular real `!inKern`, parábola Z1-Z2 y verificación Z2 con `100% P2`), `sim-modulo-08.js` (`ej85_compresion`, geometría `C.12.2.2`, `b/fc/fy`, `d < h`, `C.12.10.5`, `C.12.11.3`), y `sim-modulo-09.js` (interacción rectangular $P\text{-}M$, `C.21.5.3.2` + `s_req`, confinamiento `bb >= 0.75 bc`, `hc >= 20 db`, 50% $A_{sh}$).
+   - [modulo-09-sismico.html](file:///g:/Mi%20unidad/IA%20Projects/HTML%20Diplomado/modulos/modulo-09-sismico.html) aún usa `.main-layout`, carece de `.hero-banner` + Pizarra Maestra + `#modal-variables` + `.quick-jump-container`, mantiene TOC `8.1–8.7`, tiene 7 cabeceras desincronizadas, 14 SVGs duplicados y el **Ej. 9.7** conserva una fracción corrupta ($\phi=0.75$ vs $0.85$ y contradicción `s ≤ 45 mm` vs `@ 75 mm`).
+
+---
+
+## 2. PLAN DE REMEDIACIÓN QUIRÚRGICA v2.0 (4 FASES)
+
+1. **Fase 1 (Sistema de Diseño, Limpieza HTML, Rendimiento y A11y):** Completar todas las clases huérfanas en `styles.css` (Light/Dark/Print), extender `core.js` (2 niveles M02/M09 + `aria-label` progresivo), convertir los 40 backticks a `<code>`, mover bibliografías arriba de la navegación inferior con badge `REF`, agregar `loading="lazy" decoding="async"`, limpiar favicon redundante y comprimir imágenes pesadas de `assets/img/mod01/`.
+2. **Fase 2 (Física y Normativa de Simuladores `sim-modulo-01..09.js`):** Corregir todos los cálculos y validaciones enlistados por archivo con verificación `node --check`.
+3. **Fase 3 (Sincronización 5-en-1 en M02–M08):** Aplicar siempre la regla **Header = Enunciado = Pasos 1–5 = SVGs `Fig. Xa/Xb` = Preset JS** sin usar reemplazos globales de archivo completo.
+4. **Fase 4 (Migración Integral de M09 a Plantilla Estándar):** Migrar layout, Hero + Pizarra + Modal Variables, separar Simuladores y Ejemplos, añadir Quick-Jump y SVGs teóricos/solución únicos, corregir TOC y reparar integralmente el Ej. 9.7 y las 7 cabeceras.
+5. **Verificación Final:** `node --check` (10/10 JS), linter KaTeX (0 errores), escáner de clases huérfanas, backticks, IDs duplicados, anclas rotas, carga perezosa de imágenes y actualización de cache-buster `?v=`.

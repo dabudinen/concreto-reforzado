@@ -186,6 +186,14 @@
         document.getElementById('val-sim1-t-rib').textContent = `${tUserCm.toFixed(1)} cm`;
       }
 
+      // Deshabilitar visualmente controles de nervios cuando no es losa nervada
+      [elBwRib, elARib, elTRib].forEach((ctrl) => {
+        if (!ctrl) return;
+        ctrl.disabled = slabType !== 'ribbed';
+        const grp = ctrl.closest('.control-group');
+        if (grp) grp.style.opacity = slabType === 'ribbed' ? '1' : '0.45';
+      });
+
       const factorFy = 0.4 + fy / 700.0;
 
       // 1. Luces del panel
@@ -193,12 +201,23 @@
       const lShort = Math.min(Lx, Ly);
       const betaRatio = lLong / lShort;
 
-      // 2. Altura mínima de vigueta / losa (salva la luz corta lShort)
+      // 2. Altura mínima de vigueta / losa (salva la luz corta lShort en 1D, o Ec. C.9-12/13 en 2D)
       const critObj = DIVISORS[criteriaKey] || DIVISORS.cr95;
-      const slabObj = critObj[slabType] || critObj.ribbed;
+      const slabObj = critObj[slabType === 'losa2d' ? 'solid' : slabType] || critObj.ribbed;
       const divSlabSpan = slabObj[supportKey] || slabObj.oneCont || 16;
       const divSlabCant = slabObj.cant || 8;
-      const hSlabSpanRaw = (lShort / divSlabSpan) * factorFy;
+      let hSlabSpanRaw = (lShort / divSlabSpan) * factorFy;
+      let losa2dNote = '';
+      if (slabType === 'losa2d') {
+        const ln2d = Math.max(0.5, lLong - 0.30); // luz libre aprox descontando 30 cm de viga de apoyo
+        const alphaFm = 2.0; // losa apoyada sobre vigas perimetrales rígidas (C.9.5.3.3)
+        const hEc912 = (ln2d * (0.8 + fy / 1400.0)) / (36.0 + 5.0 * betaRatio * (alphaFm - 0.2));
+        const hEc913 = (ln2d * (0.8 + fy / 1400.0)) / (36.0 + 9.0 * betaRatio);
+        hSlabSpanRaw = Math.max(0.09, Math.min(hEc912, Math.max(0.09, hEc913 * 1.15)), hEc912);
+        // NSR-10 C.9.5.3.3(c) exige h >= Ec. C.9-12 y >= 90 mm (o >= Ec. C.9-13 como límite superior conservador si alfa_fm <= 2)
+        hSlabSpanRaw = Math.max(0.09, hEc912);
+        losa2dNote = `Ec. C.9-12 (ln=${ln2d.toFixed(2)}m, β=${betaRatio.toFixed(2)}, αfm=2.0) | C.9-13 máx=${(hEc913 * 100).toFixed(1)} cm`;
+      }
       const hSlabCantRaw = Lv > 0.05 ? (Lv / divSlabCant) * factorFy : 0;
       const hSlabReq = Math.max(hSlabSpanRaw, hSlabCantRaw);
       const hSlabConstructive = roundUpToStep(hSlabReq, 0.05); // múltiplo de 5 cm
@@ -248,16 +267,20 @@
       const checkC813_6 = checkC813_6_abs && checkC813_6_span;
 
       const allRibChecksOk =
-        slabType === 'solid' || (checkC813_2_bw && checkC813_2_hw && checkC813_3 && checkC813_6);
+        slabType !== 'ribbed' || (checkC813_2_bw && checkC813_2_hw && checkC813_3 && checkC813_6);
 
       // Actualizar métricas superiores
       document.getElementById('res-sim1-hbeam').textContent =
         `Viga Ppal (L=${lLong.toFixed(1)}m): ${(bBeamMainConst * 100).toFixed(0)}×${(hBeamMainConst * 100).toFixed(0)} cm | Viga Sec (L=${lShort.toFixed(1)}m): h=${(hBeamSecConst * 100).toFixed(0)} cm`;
       document.getElementById('res-sim1-hslab').textContent =
-        `L_vigueta = ${lShort.toFixed(2)} m → h_min = ${(hSlabReq * 100).toFixed(1)} cm → Adoptado ht = ${(hSlabConstructive * 100).toFixed(0)} cm`;
+        slabType === 'losa2d'
+          ? `${losa2dNote} → h_min = ${(hSlabReq * 100).toFixed(1)} cm → Adoptado e = ${(hSlabConstructive * 100).toFixed(0)} cm`
+          : `L_vigueta = ${lShort.toFixed(2)} m → h_min = ${(hSlabReq * 100).toFixed(1)} cm → Adoptado ht = ${(hSlabConstructive * 100).toFixed(0)} cm`;
 
-      if (slabType === 'solid') {
-        document.getElementById('res-sim1-riostra').textContent = `No aplica (Losa maciza de espesor e = ${(hSlabConstructive * 100).toFixed(0)} cm)`;
+      if (slabType !== 'ribbed') {
+        document.getElementById('res-sim1-riostra').textContent = slabType === 'losa2d'
+          ? `Losa Maciza 2D (NSR-10 C.9.5.3): e = ${(hSlabConstructive * 100).toFixed(0)} cm ≥ 9 cm`
+          : `No aplica (Losa maciza 1D de espesor e = ${(hSlabConstructive * 100).toFixed(0)} cm)`;
       } else if (numRiostras === 0) {
         document.getElementById('res-sim1-riostra').textContent =
           `0 riostras requeridas: L_vigueta (${lShort.toFixed(2)} m) ≤ mín(10·ht, 4.0 m) = ${riostraMaxDist.toFixed(2)} m`;
@@ -269,10 +292,10 @@
       // Panel detallado numeral por numeral de C.8.13
       const detailBox = document.getElementById('res-sim1-c813-detail');
       if (detailBox) {
-        if (slabType === 'solid') {
+        if (slabType !== 'ribbed') {
           detailBox.innerHTML = `
             <div style="color: ${colors.success}; font-weight: 700;">
-              ✓ Losa Maciza seleccionada (Espesor adoptado e = ${(hSlabConstructive * 100).toFixed(0)} cm según ${criteriaKey === 'cr95' ? 'Tabla CR.9.5' : 'Tabla C.9.5(a)'}, factor fy = ${factorFy.toFixed(2)}). Los numerales C.8.13 aplican únicamente a losas nervadas/aligeradas.
+              ✓ ${slabType === 'losa2d' ? `Losa Maciza 2 Direcciones (${losa2dNote})` : `Losa Maciza 1D (${criteriaKey === 'cr95' ? 'Tabla CR.9.5' : 'Tabla C.9.5(a)'}, factor fy = ${factorFy.toFixed(2)})`} — Espesor adoptado e = ${(hSlabConstructive * 100).toFixed(0)} cm. Los numerales C.8.13 aplican únicamente a losas nervadas.
             </div>`;
         } else {
           const items = [
@@ -832,14 +855,20 @@
       // Reacción última neta del suelo qu = Pu / B^2 (kPa)
       const quKPa = PuGrav / AzapAdoptedM2;
 
-      // Iteración para hallar el peralte efectivo d (m) que cumpla punzonamiento (C.11.11.2.1) y cortante 1D (C.11.11.1.1)
+      // Iteración para hallar el peralte efectivo d (m) que cumpla punzonamiento (NSR-10 C.11.11.2.1: Ec. C.11-31, C.11-32 y C.11-33) y cortante 1D (C.11.11.1.1)
       // más d >= 0.15 m (C.15.7)
       const phiShear = 0.75;
+      const alphaS = 40.0; // zapata aislada concéntrica centrada (4 caras de perímetro crítico)
+      const betaCol = 1.0; // columna cuadrada c x c
       let dZapM = 0.15; // mínimo normativo C.15.7 (150 mm)
       for (let testD = 0.15; testD <= 1.50; testD += 0.01) {
         const b0 = 4.0 * (cMeters + testD); // Perímetro crítico punzonamiento a d/2
         const Vu2_kN = Math.max(0, quKPa * (AzapAdoptedM2 - Math.pow(cMeters + testD, 2)));
-        const phiVc2_kN = phiShear * 0.33 * Math.sqrt(fc) * b0 * testD * 1000.0; // kN
+        const vc31 = 0.17 * (1.0 + 2.0 / betaCol) * Math.sqrt(fc);
+        const vc32 = 0.083 * ((alphaS * testD) / b0 + 2.0) * Math.sqrt(fc);
+        const vc33 = 0.33 * Math.sqrt(fc);
+        const vcGov = Math.min(vc31, vc32, vc33);
+        const phiVc2_kN = phiShear * vcGov * b0 * testD * 1000.0; // kN
 
         const Vu1_kN = Math.max(0, quKPa * BzapAdoptedM * ((BzapAdoptedM - cMeters) / 2.0 - testD));
         const phiVc1_kN = phiShear * 0.17 * Math.sqrt(fc) * BzapAdoptedM * testD * 1000.0; // kN

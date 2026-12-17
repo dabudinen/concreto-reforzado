@@ -164,14 +164,17 @@ function updateSim81() {
   const ld_gen_excess = Math.max(ld_gen * excessRatio, 300);
 
   // 5. Longitud de desarrollo simplificada (Tabla C.12.2.2)
-  // Chequeo de condiciones normales de recubrimiento y espaciamiento
+  // Condición geométrica real NSR-10 C.12.2.2 (caso favorable):
+  //   a) separación libre >= db, recubrimiento >= db y estribos mínimos en ld; O
+  //   b) separación libre >= 2*db y recubrimiento >= db
+  const meetsC12_2_2_fav = (cover >= db - 0.1) && ((spacing >= db - 0.1 && stirrupOpt !== 'none') || (spacing >= 2.0 * db - 0.1));
   let ld_simp_coeff = 1.0;
   if (parseInt(barKey, 10) <= 6) {
     // Barras <= #6
-    ld_simp_coeff = (confTerm >= 1.5) ? (1.0 / 2.1) : (1.0 / 1.4);
+    ld_simp_coeff = meetsC12_2_2_fav ? (1.0 / 2.1) : (1.0 / 1.4);
   } else {
     // Barras >= #7
-    ld_simp_coeff = (confTerm >= 1.5) ? (1.0 / 1.7) : (1.0 / 1.1);
+    ld_simp_coeff = meetsC12_2_2_fav ? (1.0 / 1.7) : (1.0 / 1.1);
   }
   let ld_simp = (fy * psi_t_e / (lambda * sqrt_fc)) * ld_simp_coeff * db;
   ld_simp = Math.max(ld_simp, 300);
@@ -395,10 +398,10 @@ function loadSim81Preset(key) {
     set('sim81-cover', 40); set('sim81-spacing', 55); set('sim81-stirrups', 'seismic');
     set('sim81-excess', 1.00); set('sim81-hook-type', '90'); set('sim81-hook-cover', 'normal'); set('sim81-hook-ties', 'yes');
   } else if (key === 'ej85_compresion') {
-    // Ejemplo 8.5: 4 No. 8 a compresión en zapata fc=21, estribos No. 4 @ 80 mm (seismic), As_req/As_prov = 0.90
+    // Ejemplo 8.5: 4 No. 8 a compresión en zapata fc=21, estribos No. 4 @ 75 mm (heavy, cumple C.12.3.3(b)), As_req/As_prov = 0.90
     set('sim81-bar', '8'); set('sim81-fc', '21'); set('sim81-fy', '420');
     set('sim81-pos', 'bottom'); set('sim81-coating', 'black'); set('sim81-light', '1.0');
-    set('sim81-cover', 40); set('sim81-spacing', 75); set('sim81-stirrups', 'seismic');
+    set('sim81-cover', 40); set('sim81-spacing', 75); set('sim81-stirrups', 'heavy');
     set('sim81-excess', 0.90); set('sim81-hook-type', '90'); set('sim81-hook-cover', 'normal'); set('sim81-hook-ties', 'no');
   }
   updateSim81();
@@ -703,13 +706,23 @@ function updateSim82() {
   const mu1 = parseFloat(document.getElementById('sim82-mu-left')?.value || '80.0'); // kN·m
   const mu2 = parseFloat(document.getElementById('sim82-mu-right')?.value || '80.0'); // kN·m
   const h_cm = parseFloat(document.getElementById('sim82-h')?.value || '50.0'); // cm
-  const d_cm = parseFloat(document.getElementById('sim82-d')?.value || '44.0'); // cm
+  const dEl = document.getElementById('sim82-d');
+  let d_cm = parseFloat(dEl?.value || '44.0'); // cm
+  const dMax_cm = Math.max(15.0, h_cm - 4.0);
+  if (d_cm > dMax_cm) {
+    d_cm = dMax_cm;
+    if (dEl) dEl.value = d_cm.toFixed(0);
+  }
+  const b_cm = parseFloat(document.getElementById('sim82-b')?.value || '30.0'); // cm
+  const fc = parseFloat(document.getElementById('sim82-fc')?.value || '28.0'); // MPa
+  const fy = parseFloat(document.getElementById('sim82-fy')?.value || '420.0'); // MPa
   const barKey = document.getElementById('sim82-bar-size')?.value || '6';
   const bar = BAR_DATA_MOD08[barKey] || BAR_DATA_MOD08['6'];
   const db = bar.diam; // mm
 
   const nTotal = parseInt(document.getElementById('sim82-nbars-pos')?.value || '4', 10); // Ej. 4 barras
-  const nCut = parseInt(document.getElementById('sim82-nbars-cut')?.value || '2', 10); // Ej. cortar 2 barras
+  let nCut = parseInt(document.getElementById('sim82-nbars-cut')?.value || '2', 10); // Ej. cortar 2 barras
+  if (nCut >= nTotal) nCut = nTotal - 1;
   const nCont = nTotal - nCut; // Barras continuas que llegan a los apoyos
 
   // Actualizar labels de sliders
@@ -737,12 +750,9 @@ function updateSim82() {
   // M(x) = R1 * x - wu * x^2 / 2 - mu1
   const Mu_max = R1 * x_max - (wu * Math.pow(x_max, 2) / 2) - mu1;
 
-  // 2. Capacidad a flexión por barra
-  // Asumimos viga b = 30 cm, d = d_cm, fc = 28 MPa, fy = 420 MPa
-  const b_mm = 300;
-  const d_mm = d_cm * 10;
-  const fc = 28;
-  const fy = 420;
+  // 2. Capacidad a flexión por barra con parámetros reales b, d, f'c y fy
+  const b_mm = b_cm * 10.0;
+  const d_mm = d_cm * 10.0;
   const As_1bar = bar.area; // mm²
 
   function calcPhiMn(nBars) {
@@ -788,11 +798,23 @@ function updateSim82() {
   let x_p2 = Math.min(span, x_t2 + ext_norm_m);
   const L_cut_bar = x_p2 - x_p1;
 
-  // 5. Verificación de longitud de desarrollo desde el punto de momento máximo
-  // ld estimada simplificada para barra positiva inferior en fc=28
-  const ld_est_m = Math.max(0.30, ((fy / (2.1 * 1.0 * Math.sqrt(fc))) * db) / 1000);
+  // 5. Verificación de longitud de desarrollo desde el punto de momento máximo (NSR-10 C.12.2 / C.12.11.3)
+  const sqrt_fc_82 = Math.min(Math.sqrt(fc), 8.3);
+  const psi_s_82 = parseInt(barKey, 10) <= 6 ? 0.8 : 1.0;
+  const ld_est_m = Math.max(0.30, ((fy * 1.0 * psi_s_82) / ((parseInt(barKey, 10) <= 6 ? 2.1 : 1.7) * 1.0 * sqrt_fc_82) * db) / 1000);
   const ld_ok_left = (x_max - x_p1) >= ld_est_m;
   const ld_ok_right = (x_p2 - x_max) >= ld_est_m;
+
+  // 5b. Regla C.12.10.5 (corte en zona de tracción) y C.12.11.3 (anclaje en apoyo simple: ld <= Mn/Vu + la)
+  const Vu_xt1 = Math.abs(R1 - wu * x_t1);
+  const Vu_xt2 = Math.abs(R1 - wu * x_t2);
+  const phiVc_82 = (0.75 * 0.17 * sqrt_fc_82 * b_mm * d_mm) / 1000.0;
+  const c12_10_5_warn = cutFeasible && (Math.max(Vu_xt1, Vu_xt2) > (2.0 / 3.0) * phiVc_82);
+  const Mn_cont = phiMn_cont / 0.90;
+  const Vu_sup_max = Math.max(1.0, Math.abs(R1), Math.abs(R2));
+  const la_est_m = Math.max(d_mm / 1000.0, 0.15);
+  const ld_sup_limit = (mu1 === 0 && mu2 === 0) ? (1.30 * (Mn_cont / Vu_sup_max) + la_est_m) : ((Mn_cont / Vu_sup_max) + la_est_m);
+  const c12_11_3_ok = ld_est_m <= ld_sup_limit + 1e-4;
 
   // 6. Porcentaje de armadura positiva que llega al apoyo
   const pctCont = (nCont / nTotal) * 100;
@@ -822,16 +844,22 @@ function updateSim82() {
       statusEl.innerHTML = `❌ CAPACIDAD INSUFICIENTE: Mu,máx = ${Mu_max.toFixed(1)} kN·m > φMn = ${phiMn_total.toFixed(1)} kN·m. Aumente d o el número de barras.`;
     } else if (!pctOk) {
       statusEl.className = 'status-badge status-danger';
-      statusEl.innerHTML = `❌ APOYO INSUFICIENTE (C.12.11.1): Solo ${pctCont.toFixed(1)}% llega al apoyo (< 33.3% mínimo para apoyos simples). Reduzca barras cortadas.`;
+      statusEl.innerHTML = `❌ APOYO INSUFICIENTE (${(mu1 > 0 || mu2 > 0) ? 'C.12.11.2' : 'C.12.11.1'}): Solo ${pctCont.toFixed(1)}% llega al apoyo (< ${minPctReq}% mínimo). Reduzca barras cortadas.`;
+    } else if (!c12_11_3_ok) {
+      statusEl.className = 'status-badge status-danger';
+      statusEl.innerHTML = `❌ ANCLAJE EN APOYO INSUFICIENTE (C.12.11.3): ld (${ld_est_m.toFixed(2)} m) > Mn/Vu + la (${ld_sup_limit.toFixed(2)} m). Use barras menores o gancho.`;
     } else if (!cutFeasible) {
       statusEl.className = 'status-badge status-warn';
       statusEl.innerHTML = `⚠️ CORTE INNECESARIO: Las ${nCont} barras continuas ya resisten φMn = ${phiMn_cont.toFixed(1)} kN·m ≥ Mu,máx.`;
     } else if (!ld_ok_left || !ld_ok_right) {
       statusEl.className = 'status-badge status-warn';
       statusEl.innerHTML = `⚠️ DESARROLLO INSUFICIENTE DESDE Mmáx: Las barras cortadas no alcanzan ld = ${ld_est_m.toFixed(2)} m desde x = ${x_max.toFixed(2)} m.`;
+    } else if (c12_10_5_warn) {
+      statusEl.className = 'status-badge status-warn';
+      statusEl.innerHTML = `⚠️ CORTE EN ZONA DE TRACCIÓN (C.12.10.5): Vu(${Math.max(Vu_xt1, Vu_xt2).toFixed(1)} kN) > 2/3·φVc (${((2/3)*phiVc_82).toFixed(1)} kN). Extienda barras al apoyo o refuerce estribos.`;
     } else {
       statusEl.className = 'status-badge status-ok';
-      statusEl.innerHTML = `✅ DESPIECE CUMPLE NSR-10 C.12.10 Y C.12.11: Barras cortadas de L = ${L_cut_bar.toFixed(2)} m con extensión ≥ máx(d, 12db) y ${pctCont.toFixed(1)}% continuo al apoyo.`;
+      statusEl.innerHTML = `✅ DESPIECE CUMPLE NSR-10 C.12.10 Y C.12.11: Barras cortadas L = ${L_cut_bar.toFixed(2)} m, C.12.11.3 OK (ld ≤ ${ld_sup_limit.toFixed(2)} m) y ${pctCont.toFixed(1)}% al apoyo.`;
     }
   }
 
@@ -1156,7 +1184,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // Listeners Simulador 8.2
   const sim82Ids = [
     'sim82-span', 'sim82-wu', 'sim82-mu-left', 'sim82-mu-right',
-    'sim82-h', 'sim82-d', 'sim82-bar-size', 'sim82-nbars-pos', 'sim82-nbars-cut'
+    'sim82-h', 'sim82-d', 'sim82-b', 'sim82-fc', 'sim82-fy',
+    'sim82-bar-size', 'sim82-nbars-pos', 'sim82-nbars-cut'
   ];
   sim82Ids.forEach(id => {
     const el = document.getElementById(id);

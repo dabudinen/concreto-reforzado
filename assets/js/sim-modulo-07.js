@@ -228,13 +228,93 @@ function updateSim71() {
   }
   const quMin = Math.max(0.0, qu4);
 
-  // 3. Verificación de Punzonamiento Biaxial (NSR-10 C.11.11.2 y C.11.11.7)
+  // 3 y 4 y 5. Punzonamiento, Cortante 1D y Flexión (con integración exacta sin tracciones cuando !inKern)
   const isWallStrip = cxMm >= (L * 1000.0 - 5.0);
   const b1 = cxMm + dMm; // Lado perímetro crítico paralelo a X (L)
   const b2 = cyMm + dMm; // Lado perímetro crítico paralelo a Y (B)
   const b0Mm = isWallStrip ? 0 : (2.0 * b1 + 2.0 * b2);
   const punchArea = isWallStrip ? Aprov : ((b1 / 1000.0) * (b2 / 1000.0));
-  const Vu1 = isWallStrip ? 0.0 : qAvg * Math.max(0.0, Aprov - punchArea); // kN
+  const lvX = Math.max(0.0, (L - cxMm / 1000.0) / 2.0);
+  const xCritX = Math.max(0.0, lvX - dM);
+  const lvY = Math.max(0.0, (B - cyMm / 1000.0) / 2.0);
+  const xCritY = Math.max(0.0, lvY - dM);
+
+  let Vu1 = 0.0;
+  let Vu2x = 0.0;
+  let Vu2y = 0.0;
+  let MuFlexX = 0.0;
+  let MuFlexY = 0.0;
+
+  if (inKern) {
+    Vu1 = isWallStrip ? 0.0 : qAvg * Math.max(0.0, Aprov - punchArea); // kN
+    const qXEdge = qAvg + dqX;
+    const qXFace = qAvg + dqX * ((cxMm / 1000.0) / L);
+    const qXD    = qAvg + dqX * ((cxMm / 1000.0 + 2.0 * dM) / L);
+    Vu2x = B * 0.5 * (qXEdge + qXD) * xCritX;
+
+    const qYEdge = qAvg + dqY;
+    const qYFace = qAvg + dqY * ((cyMm / 1000.0) / B);
+    const qYD    = qAvg + dqY * ((cyMm / 1000.0 + 2.0 * dM) / B);
+    Vu2y = L * 0.5 * (qYEdge + qYD) * xCritY;
+
+    MuFlexX = B * (qXFace * Math.pow(lvX, 2) / 2.0 + (qXEdge - qXFace) * Math.pow(lvX, 2) / 3.0);
+    MuFlexY = L * (qYFace * Math.pow(lvY, 2) / 2.0 + (qYEdge - qYFace) * Math.pow(lvY, 2) / 3.0);
+  } else {
+    // Integración 2D sin tracciones (despegue parcial): malla 44x44 sobre [-L/2, L/2] x [-B/2, B/2]
+    const nG = 44;
+    const dx = L / nG;
+    const dy = B / nG;
+    const dA = dx * dy;
+    // Evaluador de presión normalizada por equilibrio sum(q * dA) = Pu y relación lineal en zona comprimida
+    const cells = [];
+    let sumRaw = 0.0;
+    const useUniX = ey < 1e-6;
+    const useUniY = ex < 1e-6;
+    const LprimeX = 3.0 * Math.max(0.05, L / 2.0 - ex);
+    const BprimeY = 3.0 * Math.max(0.05, B / 2.0 - ey);
+
+    for (let ix = 0; ix < nG; ix++) {
+      const x = -L / 2.0 + (ix + 0.5) * dx;
+      for (let iy = 0; iy < nG; iy++) {
+        const y = -B / 2.0 + (iy + 0.5) * dy;
+        let qRaw = 0.0;
+        if (useUniX) {
+          const distFromMax = L / 2.0 - x;
+          qRaw = distFromMax <= LprimeX ? Math.max(0.0, 1.0 - distFromMax / LprimeX) : 0.0;
+        } else if (useUniY) {
+          const distFromMax = B / 2.0 - y;
+          qRaw = distFromMax <= BprimeY ? Math.max(0.0, 1.0 - distFromMax / BprimeY) : 0.0;
+        } else {
+          // Aproximación lineal truncada biaxial con inclinación proporcional a dqX, dqY
+          const fX = dqX * ((2.0 * x) / L);
+          const fY = dqY * ((2.0 * y) / B);
+          const offset = Math.max(0.0, (dqX + dqY - qAvg) * 0.45);
+          qRaw = Math.max(0.0, qAvg + fX + fY - offset);
+        }
+        if (qRaw > 0) {
+          sumRaw += qRaw * dA;
+          cells.push({ x, y, qRaw });
+        }
+      }
+    }
+    const scaleQ = sumRaw > 1e-6 ? Pu / sumRaw : 0.0;
+    const halfPunchX = (b1 / 1000.0) / 2.0;
+    const halfPunchY = (b2 / 1000.0) / 2.0;
+    const halfColX = (cxMm / 1000.0) / 2.0;
+    const halfColY = (cyMm / 1000.0) / 2.0;
+
+    cells.forEach((cCell) => {
+      const qVal = cCell.qRaw * scaleQ;
+      const dF = qVal * dA;
+      if (!isWallStrip && (Math.abs(cCell.x) > halfPunchX || Math.abs(cCell.y) > halfPunchY)) {
+        Vu1 += dF;
+      }
+      if (cCell.x >= halfColX + dM) Vu2x += dF;
+      if (cCell.y >= halfColY + dM) Vu2y += dF;
+      if (cCell.x >= halfColX) MuFlexX += dF * (cCell.x - halfColX);
+      if (cCell.y >= halfColY) MuFlexY += dF * (cCell.y - halfColY);
+    });
+  }
 
   const betaC = Math.max(cxMm, cyMm) / Math.min(cxMm, cyMm);
   const alphaS = 40.0; // Columna interior
@@ -256,28 +336,8 @@ function updateSim71() {
   const vuMax = vuDir + vuMomY + vuMomX; // MPa
   const punchOk = isWallStrip || vuMax <= phiVcStress;
 
-  // 4. Verificación de Cortante como Viga (Unidireccional Trapecial a distancia d)
-  // En dirección L (eje X, ancho resistente B)
-  const lvX = Math.max(0.0, (L - cxMm / 1000.0) / 2.0);
-  const xCritX = Math.max(0.0, lvX - dM);
-  const qXEdge = qAvg + dqX;
-  const qXFace = qAvg + dqX * ((cxMm / 1000.0) / L);
-  const qXD    = qAvg + dqX * ((cxMm / 1000.0 + 2.0 * dM) / L);
-  const Vu2x = B * 0.5 * (qXEdge + qXD) * xCritX;
   const phiVc2x = (0.75 * 0.17 * Math.sqrt(fc) * (B * 1000.0) * dMm) / 1000.0;
-
-  // En dirección B (eje Y, ancho resistente L)
-  const lvY = Math.max(0.0, (B - cyMm / 1000.0) / 2.0);
-  const xCritY = Math.max(0.0, lvY - dM);
-  const qYEdge = qAvg + dqY;
-  const qYFace = qAvg + dqY * ((cyMm / 1000.0) / B);
-  const qYD    = qAvg + dqY * ((cyMm / 1000.0 + 2.0 * dM) / B);
-  const Vu2y = L * 0.5 * (qYEdge + qYD) * xCritY;
   const phiVc2y = (0.75 * 0.17 * Math.sqrt(fc) * (L * 1000.0) * dMm) / 1000.0;
-
-  // 5. Diseño a Flexión Trapecial en la cara de la columna (en ambas direcciones)
-  const MuFlexX = B * (qXFace * Math.pow(lvX, 2) / 2.0 + (qXEdge - qXFace) * Math.pow(lvX, 2) / 3.0);
-  const MuFlexY = L * (qYFace * Math.pow(lvY, 2) / 2.0 + (qYEdge - qYFace) * Math.pow(lvY, 2) / 3.0);
 
   const phiFlex = 0.90;
   const calcAsFlex = (MuKNm, widthM) => {
@@ -689,31 +749,46 @@ function updateSim71Tachometer(dcrSoil, dcrPunch, dcrBeam, inKern, aplastOk, isW
     needle.style.left = `${pctNeedle.toFixed(1)}%`;
   }
 
+  const isDarkTacho = document.documentElement.getAttribute('data-theme') === 'dark';
   const badge = document.getElementById('sim71-dcr-badge');
   const msg = document.getElementById('sim71-regime-msg');
+  const applyBadgePalette = (kind) => {
+    if (!badge) return;
+    if (kind === 'danger') {
+      badge.style.background = isDarkTacho ? 'rgba(239, 68, 68, 0.2)' : '#FEE2E2';
+      badge.style.color = isDarkTacho ? '#FCA5A5' : '#991B1B';
+      badge.style.borderColor = isDarkTacho ? '#F87171' : '#EF4444';
+    } else if (kind === 'warn') {
+      badge.style.background = isDarkTacho ? 'rgba(245, 158, 11, 0.2)' : '#FEF3C7';
+      badge.style.color = isDarkTacho ? '#FDE68A' : '#92400E';
+      badge.style.borderColor = isDarkTacho ? '#FBBF24' : '#F59E0B';
+    } else if (kind === 'info') {
+      badge.style.background = isDarkTacho ? 'rgba(59, 130, 246, 0.2)' : '#DBEAFE';
+      badge.style.color = isDarkTacho ? '#93C5FD' : '#1E40AF';
+      badge.style.borderColor = isDarkTacho ? '#60A5FA' : '#3B82F6';
+    } else {
+      badge.style.background = isDarkTacho ? 'rgba(16, 185, 129, 0.2)' : '#DCFCE7';
+      badge.style.color = isDarkTacho ? '#6EE7B7' : '#166534';
+      badge.style.borderColor = isDarkTacho ? '#34D399' : '#22C55E';
+    }
+  };
 
   if (dcrSoil > 1.0) {
     if (badge) {
       badge.textContent = `ZONA 4 • CAPACIDAD DE SUELO EXCEDIDA (D/C = ${dcrSoil.toFixed(2)})`;
-      badge.style.background = '#FEE2E2';
-      badge.style.color = '#991B1B';
-      badge.style.borderColor = '#EF4444';
+      applyBadgePalette('danger');
     }
     if (msg) msg.textContent = 'Areq supera Aprov en condiciones de servicio; aumente las dimensiones B o L en planta.';
   } else if (dcrPunch > 1.0) {
     if (badge) {
       badge.textContent = `ZONA 4 • PUNZONAMIENTO EXCEDIDO (D/C = ${dcrPunch.toFixed(2)})`;
-      badge.style.background = '#FEE2E2';
-      badge.style.color = '#991B1B';
-      badge.style.borderColor = '#EF4444';
+      applyBadgePalette('danger');
     }
     if (msg) msg.textContent = 'Cortante bidireccional Vu1 > φVc1 en el perímetro crítico a d/2; incremente el espesor h.';
   } else if (dcrBeam > 1.0) {
     if (badge) {
       badge.textContent = `ZONA 4 • CORTANTE 1D EXCEDIDO (D/C = ${dcrBeam.toFixed(2)})`;
-      badge.style.background = '#FEE2E2';
-      badge.style.color = '#991B1B';
-      badge.style.borderColor = '#EF4444';
+      applyBadgePalette('danger');
     }
     if (msg) msg.textContent = 'El cortante como viga a distancia d supera φVc2; incremente el peralte efectivo d o f\'c.';
   } else if (!inKern || !aplastOk) {
@@ -721,9 +796,7 @@ function updateSim71Tachometer(dcrSoil, dcrPunch, dcrBeam, inKern, aplastOk, isW
       badge.textContent = !aplastOk
         ? `ZONA 3 • ALERTA APLASTAMIENTO (D/C máx = ${govDcr.toFixed(2)})`
         : `ZONA 3 • EXCÉNTRICA SIN NÚCLEO CENTRAL (D/C = ${govDcr.toFixed(2)})`;
-      badge.style.background = '#FEF3C7';
-      badge.style.color = '#92400E';
-      badge.style.borderColor = '#F59E0B';
+      applyBadgePalette('warn');
     }
     if (msg) msg.textContent = !aplastOk
       ? 'Resiste el suelo y cortantes, pero Pu supera φPn de aplastamiento: disponga espigos (dowels) NSR-10 C.15.8.1.2.'
@@ -731,17 +804,13 @@ function updateSim71Tachometer(dcrSoil, dcrPunch, dcrBeam, inKern, aplastOk, isW
   } else if (govDcr > 0.85) {
     if (badge) {
       badge.textContent = `ZONA 2 • DESEMPEÑO ÓPTIMO (D/C máx = ${govDcr.toFixed(2)})`;
-      badge.style.background = '#DBEAFE';
-      badge.style.color = '#1E40AF';
-      badge.style.borderColor = '#3B82F6';
+      applyBadgePalette('info');
     }
     if (msg) msg.textContent = 'Diseño eficiente cerca de capacidad admisible y cortante bidireccional sin estribos (NSR-10 C.15).';
   } else {
     if (badge) {
       badge.textContent = `ZONA 1 • HOLGADO Y SEGURO (D/C máx = ${govDcr.toFixed(2)})`;
-      badge.style.background = '#DCFCE7';
-      badge.style.color = '#166534';
-      badge.style.borderColor = '#22C55E';
+      applyBadgePalette('ok');
     }
     if (msg) msg.textContent = 'Amplia reserva en área geotécnica, punzonamiento a d/2, cortante como viga y aplastamiento.';
   }
@@ -851,9 +920,11 @@ function updateSim72() {
   const R1 = (P1 * S) / arm;
   const R2 = P1 + P2 - R1;
 
-  // 3. Presiones de contacto bajo las zapatas en servicio
+  // 3. Presiones de contacto bajo las zapatas en servicio (incluye chequeo Z2 con 100% P2 descargada)
   const q1 = R1 / (B1 * L1);
-  const q2 = R2 / Math.pow(B2, 2);
+  const q2R2 = R2 / Math.pow(B2, 2);
+  const q2Full = P2 / Math.pow(B2, 2);
+  const q2Gov = Math.max(q2R2, q2Full);
 
   // 4. Solicitaciones mayoradas en la viga de enlace (suponiendo factor de mayoración promedio 1.35)
   const fact = 1.35;
@@ -890,7 +961,7 @@ function updateSim72() {
   document.getElementById('res72-q1').textContent =
     `q1 = ${q1.toFixed(1)} kPa ${q1 <= qe ? '≤' : '>'} qe = ${qe.toFixed(0)} kPa`;
   document.getElementById('res72-q2').textContent =
-    `q2 = ${q2.toFixed(1)} kPa ${q2 <= qe ? '≤' : '>'} qe = ${qe.toFixed(0)} kPa`;
+    `q2(R2) = ${q2R2.toFixed(1)} kPa | q2(100% P2) = ${q2Full.toFixed(1)} kPa ${q2Gov <= qe ? '≤' : '>'} qe = ${qe.toFixed(0)} kPa`;
   document.getElementById('res72-muv').textContent =
     `Mu,viga = ${MuViga.toFixed(1)} kN·m (Tracción superior)`;
   document.getElementById('res72-vuv').textContent =
@@ -907,9 +978,9 @@ function updateSim72() {
   } else if (q1 > qe) {
     statusEl.className = 'status-badge status-danger';
     statusEl.innerHTML = `❌ PRESIÓN EXCEDIDA EN ZAPATA EXTERIOR: q1 = ${q1.toFixed(1)} kPa > qe = ${qe.toFixed(0)} kPa. Aumente B1 o L1.`;
-  } else if (q2 > qe) {
+  } else if (q2Gov > qe) {
     statusEl.className = 'status-badge status-danger';
-    statusEl.innerHTML = `❌ PRESIÓN EXCEDIDA EN ZAPATA INTERIOR: q2 = ${q2.toFixed(1)} kPa > qe = ${qe.toFixed(0)} kPa. Aumente B2.`;
+    statusEl.innerHTML = `❌ PRESIÓN EXCEDIDA EN ZAPATA INTERIOR: q2(100% P2) = ${q2Full.toFixed(1)} kPa > qe = ${qe.toFixed(0)} kPa. Aumente B2.`;
   } else if (discViga <= 0) {
     statusEl.className = 'status-badge status-danger';
     statusEl.innerHTML = `❌ VIGA DE ENLACE INSUFICIENTE A FLEXIÓN: Aumente la altura hv de la viga para soportar el momento de volcamiento.`;
@@ -923,7 +994,7 @@ function updateSim72() {
 
   drawSim72Canvas({
     S, P1, P2, R1, R2, e, L1, B1, B2,
-    c1M, c2M, bvM, hvM, MuViga, VuViga
+    c1M, c2M, bvM, hvM, MuViga, VuViga, x0
   });
 }
 
@@ -1060,19 +1131,34 @@ function drawSim72Canvas(st) {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Curva de momento negativo (hacia arriba)
+  // Curva parabólica exacta bajo Z1 (0..L1) seguida de tramo lineal hasta col2X
+  const z1RightX = z1X0 + z1W;
+  const x0Ratio = st.L1 > 0.05 ? Math.min(1.0, Math.max(0.15, (st.x0 || st.L1 * 0.65) / st.L1)) : 0.65;
+  const xPeakPx = xLindero + x0Ratio * z1W;
+  const peakH = 38;
+  const mAtL1 = Math.max(12, peakH * 0.86);
   ctx.strokeStyle = pal.beamStroke;
-  ctx.lineWidth = 2.4;
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.moveTo(col1X, diagBaseY);
-  ctx.lineTo(col1X + 25, diagBaseY - 35);
+  ctx.moveTo(xLindero, diagBaseY);
+  const stepsZ1 = 18;
+  for (let i = 1; i <= stepsZ1; i++) {
+    const t = i / stepsZ1;
+    const xM = t * st.L1;
+    const px = xLindero + t * z1W;
+    // Forma parabólica: sube suavemente hasta x0 y luego desciende al borde L1
+    const c1Half = st.c1M / 2.0;
+    const mRel = (0.5 * (st.R1 / st.L1) * xM * xM - st.P1 * Math.max(0, xM - c1Half)) / Math.max(1e-3, st.MuViga / 1.35);
+    const py = diagBaseY - Math.max(0, Math.min(1.05, mRel)) * peakH;
+    ctx.lineTo(px, py);
+  }
   ctx.lineTo(col2X, diagBaseY);
   ctx.stroke();
 
   ctx.fillStyle = pal.beamStroke;
   ctx.font = 'bold 11px JetBrains Mono, monospace';
   ctx.textAlign = 'center';
-  ctx.fillText(`Mu,viga = -${st.MuViga.toFixed(1)} kN·m (Tracción superior)`, (col1X + col2X) / 2.0, diagBaseY - 22);
+  ctx.fillText(`Mu,viga = -${st.MuViga.toFixed(1)} kN·m (Parábola en Z1, lineal en luz libre)`, Math.max((col1X + col2X) / 2.0, xPeakPx + 50), diagBaseY - 42);
 
   ctx.fillStyle = pal.textSub;
   ctx.font = '11px Inter, sans-serif';

@@ -69,6 +69,14 @@ function flexDesignMod06(MuKNm, bMm, dMm, fc, fy) {
   return { ok: true, Rn, rho, As, a, c, et };
 }
 
+function flexStrainMod06(AsProvMm2, bMm, dMm, fc, fy) {
+  if (AsProvMm2 <= 0 || dMm <= 0) return 1.0;
+  const beta1 = fc <= 28 ? 0.85 : Math.max(0.65, 0.85 - (0.05 * (fc - 28)) / 7);
+  const a = (AsProvMm2 * fy) / (0.85 * fc * bMm);
+  const c = a / beta1;
+  return c > 1e-6 ? (0.003 * (dMm - c)) / c : 1.0;
+}
+
 /**
  * Capacidad nominal de diseño φMn (kN·m) para un acero provisto dado
  */
@@ -215,6 +223,13 @@ function updateSim61() {
   document.getElementById('val-sim61-live').textContent = `${Lv.toFixed(2)} kN/m²`;
 
   const isNerv = slabType === 'aligerada';
+  ['sim61-bw', 'sim61-s'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.disabled = !isNerv;
+    const grp = el.closest('.control-group');
+    if (grp) grp.style.opacity = isNerv ? '1' : '0.45';
+  });
   const cs = SUPPORT_CASES_MOD06[support];
   const hMm = hCm * 10.0;
   const bwMm = bwCm * 10.0;
@@ -272,6 +287,7 @@ function updateSim61() {
   let armado;
   let sBars = 0;
   let phiMnNegProv = 0, phiMnPosProv = 0;
+  let etNegProv = 1.0, etPosProv = 1.0;
   const sMax = Math.min(3.0 * hMm, 450.0);
   if (isNerv) {
     const nNeg = AsNegDes > 0 ? Math.max(1, Math.ceil(AsNegDes / Ab)) : 0;
@@ -279,12 +295,16 @@ function updateSim61() {
     armado = `Nervio: ${nPos > 0 ? nPos + ' No.' + barKey + ' inf.' : '—'} | ${nNeg > 0 ? nNeg + ' No.' + barKey + ' sup.' : '—'}`;
     phiMnNegProv = flexCapacityMod06(nNeg * Ab, bNeg, dMm, fc, fy);
     phiMnPosProv = flexCapacityMod06(nPos * Ab, bPos, dMm, fc, fy);
+    etNegProv = Mneg > 0 ? flexStrainMod06(nNeg * Ab, bNeg, dMm, fc, fy) : 1.0;
+    etPosProv = Mpos > 0 ? flexStrainMod06(nPos * Ab, bPos, dMm, fc, fy) : 1.0;
   } else {
     sBars = Math.max(70, Math.min(sMax, Math.floor(((Ab * 1000.0) / AsGov) / 10) * 10));
     armado = `No.${barKey} @ ${(sBars / 10).toFixed(0)} cm (smáx = ${(sMax / 10).toFixed(0)} cm)`;
     const AsProv = (Ab * 1000.0) / sBars;
     phiMnNegProv = flexCapacityMod06(AsProv, 1000.0, dMm, fc, fy);
     phiMnPosProv = flexCapacityMod06(AsProv, 1000.0, dMm, fc, fy);
+    etNegProv = Mneg > 0 ? flexStrainMod06(AsProv, 1000.0, dMm, fc, fy) : 1.0;
+    etPosProv = Mpos > 0 ? flexStrainMod06(AsProv, 1000.0, dMm, fc, fy) : 1.0;
   }
   const AsTemp = isNerv ? 0.0018 * 1000.0 * tfMm : 0.0018 * 1000.0 * hMm;
   const sTempMax = isNerv ? Math.min(5 * tfMm, 450) : Math.min(5 * hMm, 450);
@@ -306,7 +326,7 @@ function updateSim61() {
   const dcrFlex = Math.max(dcrNeg, dcrPos);
   const dcrShear = phiVc > 0 ? Vud / phiVc : 1.5;
   const ratioDefl = hMm > 0 ? (hMinM * 1000.0) / hMm : 1.5;
-  const etMin = Math.min(Mneg > 0 ? fNeg.et : 1, Mpos > 0 ? fPos.et : 1);
+  const etMin = Math.min(etNegProv, etPosProv);
   const geomNervOk = !isNerv || (bwMm >= 100 && (hMm - tfMm) <= 5.0 * bwMm && sMm <= Math.min(2.5 * hMm, 1200));
 
   updateSim61Tachometer(dcrFlex, dcrShear, ratioDefl, etMin, fNeg.ok && fPos.ok, geomNervOk, hMm, hMinM);
@@ -597,15 +617,18 @@ function updateSim62() {
   const CS = { negInt: csNegInt * MnegInt, pos: csPos * Mpos, negExt: csNegExt * MnegExt };
   const MS = { negInt: (1 - csNegInt) * MnegInt, pos: (1 - csPos) * Mpos, negExt: (1 - csNegExt) * MnegExt };
 
-  // Diseño de franja de columna (negativo interior) con barras No. 4
+  // Diseño de franja de columna (negativo interior) con barras No. 4 y piso constructivo de 80 mm
   const dFlex = hMm - 20.0 - 6.35;
   const fCS = flexDesignMod06(CS.negInt, csW * 1000.0, dFlex, fc, fy);
   const AsMinPerM = 0.0018 * 1000.0 * hMm;
   const AsCSperM = fCS.ok ? Math.max(fCS.As / csW, AsMinPerM) : NaN;
   const sMax = Math.min(2 * hMm, 450);
   const sCS = fCS.ok ? Math.max(80, Math.min(sMax, Math.floor(((129 * 1000) / AsCSperM) / 10) * 10)) : 0;
+  const AsCSProvTotal = sCS > 0 ? ((129.0 * 1000.0) / sCS) * csW : 0;
+  const phiMnCSProv = sCS > 0 ? flexCapacityMod06(AsCSProvTotal, csW * 1000.0, dFlex, fc, fy) : 0;
+  const dcrFlexCS = phiMnCSProv > 0 ? CS.negInt / phiMnCSProv : 9.99;
 
-  // Punzonamiento simplificado (sin transferencia de momento desbalanceado γv·Msc)
+  // Punzonamiento (NSR-10 C.11.11.2.1 y transferencia de momento desbalanceado γv·Msc en borde C.11.11.7)
   const dP = hMm - 20.0 - 12.7;
   const cMm = cCm * 10.0;
   let b0, alphaS, Atrib, Acrit;
@@ -620,6 +643,22 @@ function updateSim62() {
   const vc = Math.min(0.33, 0.17 * (1 + 2 / 1.0), 0.083 * ((alphaS * dP) / b0 + 2)) * Math.sqrt(fc);
   const phiVc = (0.75 * vc * b0 * dP) / 1000.0;
 
+  let vuStressMPa = (Vu * 1000.0) / (b0 * dP);
+  let gammaVNote = '';
+  if (pos !== 'interior') {
+    const b1 = cMm + dP / 2.0;
+    const b2 = cMm + dP;
+    const gammaV = 1.0 - 1.0 / (1.0 + (2.0 / 3.0) * Math.sqrt(b1 / b2));
+    const cAB = (b1 * b1) / (2.0 * b1 + b2);
+    const Jc = (b1 * Math.pow(dP, 3)) / 6.0 + (dP * Math.pow(b1, 3)) / 6.0 + b2 * dP * cAB * cAB + 2.0 * b1 * dP * Math.pow(b1 / 2.0 - cAB, 2);
+    const Msc = MnegExt; // momento exterior desbalanceado transmitido a columna de borde (kN·m)
+    const vuMomMPa = Jc > 0 ? (gammaV * Msc * 1e6 * cAB) / Jc : 0;
+    vuStressMPa += vuMomMPa;
+    gammaVNote = ` | γv·Msc (+${vuMomMPa.toFixed(2)} MPa)`;
+  }
+  const phiVcStress = 0.75 * vc;
+  const punchDC = phiVcStress > 0 ? vuStressMPa / phiVcStress : 9.99;
+
   document.getElementById('res62-hmin').textContent = `h_mín = ${(hMin * 100).toFixed(1)} cm (ln/${denom} ≥ 12.5 cm) | h = ${hCm.toFixed(0)} cm`;
   document.getElementById('res62-qu').textContent = `qu = 1.2(${D.toFixed(2)}) + 1.6(${Lv.toFixed(2)}) = ${qu.toFixed(2)} kN/m²`;
   document.getElementById('res62-m0').textContent = `M0 = qu·l2·ln²/8 = ${M0.toFixed(1)} kN·m (ln = ${ln.toFixed(2)} m)`;
@@ -630,27 +669,32 @@ function updateSim62() {
   document.getElementById('res62-ms').textContent =
     `MS (${msW.toFixed(2)} m): ${MS.negExt.toFixed(1)} / ${MS.pos.toFixed(1)} / ${MS.negInt.toFixed(1)} kN·m`;
   document.getElementById('res62-as').textContent = fCS.ok
-    ? `As⁻ CS = ${AsCSperM.toFixed(0)} mm²/m → No.4 @ ${(sCS / 10).toFixed(0)} cm (As,mín = ${AsMinPerM.toFixed(0)} mm²/m)`
+    ? `As⁻ CS = ${AsCSperM.toFixed(0)} mm²/m → No.4 @ ${(sCS / 10).toFixed(0)} cm (D/C=${dcrFlexCS.toFixed(2)})`
     : 'Sección insuficiente en la franja de columna';
-  document.getElementById('res62-punch').textContent = `Vu = ${Vu.toFixed(1)} kN | φVc = ${phiVc.toFixed(1)} kN (b0 = ${b0.toFixed(0)} mm, d = ${dP.toFixed(1)} mm)`;
+  document.getElementById('res62-punch').textContent = `Vu = ${Vu.toFixed(1)} kN | vu = ${vuStressMPa.toFixed(2)} vs φvc = ${phiVcStress.toFixed(2)} MPa${gammaVNote} (D/C = ${punchDC.toFixed(2)})`;
 
   const status = document.getElementById('res62-status');
   const ratioL = Math.max(l1, l2) / Math.min(l1, l2);
   if (ratioL > 2.0) {
     status.className = 'status-badge status-danger';
     status.innerHTML = `❌ NO APLICA EL MÉTODO DIRECTO (C.13.6.1.2): l_larga/l_corta = ${ratioL.toFixed(2)} > 2.0 → la losa trabaja en una dirección.`;
-  } else if (Vu > phiVc) {
+  } else if (Lv > 2.0 * D) {
     status.className = 'status-badge status-danger';
-    status.innerHTML = `❌ FALLA POR PUNZONAMIENTO: Vu = ${Vu.toFixed(1)} kN > φVc = ${phiVc.toFixed(1)} kN (D/C = ${(Vu / phiVc).toFixed(2)}). Aumente h, use ábaco (drop panel) o stud rails.`;
-  } else if (!fCS.ok || fCS.et < 0.005) {
+    status.innerHTML = `❌ NO APLICA EL MÉTODO DIRECTO (C.13.6.1.3): Carga viva L (${Lv.toFixed(2)}) > 2·D (${(2 * D).toFixed(2)} kN/m²). Use Método de Pórtico Equivalente.`;
+  } else if (punchDC > 1.0) {
     status.className = 'status-badge status-danger';
-    status.innerHTML = '❌ FRANJA DE COLUMNA INSUFICIENTE A FLEXIÓN (εt < 0.005). Aumente el espesor h.';
+    status.innerHTML = `❌ FALLA POR PUNZONAMIENTO: vu = ${vuStressMPa.toFixed(2)} MPa > φvc = ${phiVcStress.toFixed(2)} MPa (D/C = ${punchDC.toFixed(2)}${gammaVNote}). Aumente h, use ábaco o stud rails.`;
+  } else if (!fCS.ok || fCS.et < 0.005 || dcrFlexCS > 1.001) {
+    status.className = 'status-badge status-danger';
+    status.innerHTML = dcrFlexCS > 1.001
+      ? `❌ ARMADO INSUFICIENTE EN FRANJA DE COLUMNA (D/C = ${dcrFlexCS.toFixed(2)} > 1.00): Con espaciamiento mínimo 8 cm la barra No.4 no alcanza As,req. Aumente h.`
+      : '❌ FRANJA DE COLUMNA INSUFICIENTE A FLEXIÓN (εt < 0.005). Aumente el espesor h.';
   } else if (hMm / 1000 < hMin) {
     status.className = 'status-badge status-warn';
     status.innerHTML = `⚠️ RESISTE, PERO h = ${hCm.toFixed(0)} cm < h_mín = ${(hMin * 100).toFixed(1)} cm (Tabla C.9.5(c)). Calcule deflexiones.`;
   } else {
     status.className = 'status-badge status-ok';
-    status.innerHTML = `✅ PANEL CUMPLE (simplificado): h ≥ h_mín, Vu/φVc = ${(Vu / phiVc).toFixed(2)} y franja de columna con No.4 @ ${(sCS / 10).toFixed(0)} cm.`;
+    status.innerHTML = `✅ PANEL CUMPLE: L ≤ 2D, h ≥ h_mín, Punzonamiento D/C = ${punchDC.toFixed(2)} y franja de columna con No.4 @ ${(sCS / 10).toFixed(0)} cm.`;
   }
 
   drawSim62Canvas({ l1, l2, c, pos, csW, MnegExt, Mpos, MnegInt, CS, MS, dP, cMm });
@@ -796,7 +840,7 @@ function loadSim62Preset(key) {
     set('sim62-l1', 6.0); set('sim62-l2', 5.0); set('sim62-c', 40); set('sim62-h', 20);
     set('sim62-dead', 1.50); set('sim62-live', 1.80); set('sim62-fc', '28'); set('sim62-pos', 'ext_nobeam');
   } else if (key === 'ej76_vigas') {
-    set('sim62-l1', 6.0); set('sim62-l2', 4.8); set('sim62-c', 35); set('sim62-h', 16);
+    set('sim62-l1', 6.0); set('sim62-l2', 4.8); set('sim62-c', 35); set('sim62-h', 14);
     set('sim62-dead', 3.70); set('sim62-live', 2.50); set('sim62-fc', '28'); set('sim62-pos', 'ext_beam');
   } else if (key === 'ej77_punzonamiento') {
     set('sim62-l1', 7.5); set('sim62-l2', 7.0); set('sim62-c', 45); set('sim62-h', 22);
